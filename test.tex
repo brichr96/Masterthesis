@@ -1,0 +1,368 @@
+% =========================================================================
+% Kapitel: Methodik
+% Position: nach Kap. 2 "Medizinische Prozesse", vor Kap. "Anforderungen"
+% Anpassung der Kapitelnummern und Labels in Folgekapiteln ggf. notwendig.
+% =========================================================================
+
+\chapter{Methodik}
+\label{chap:methodik}
+
+Ziel dieser Arbeit ist es, ein Datenmodell und eine Software-Architektur
+für ein Fußball-MIS zu entwickeln. Im Verlauf der Konstruktion zeigte
+sich, dass ein solches Modell nicht einfach skizziert werden kann. Eine
+wissenschaftliche Arbeit muss erkennbar machen, nach welchen Regeln ihr
+Ergebnis entstanden ist. Das gilt besonders dann, wenn nicht eine
+Hypothese geprüft, sondern etwas Neues konstruiert wird. Dieses Kapitel
+beschreibt daher den methodischen Rahmen, an dem sich die Konstruktion
+in den folgenden Kapiteln orientiert.
+
+% -------------------------------------------------------------------------
+\section{Forschungsansatz und Begründung der Wahl}
+\label{sec:methodik:ansatz}
+
+Bei der Suche nach einer passenden Methodik fiel die Wahl auf die
+Design Science Research \citep{Hevner2004, Peffers2007}. Sie hat sich
+in den Informationssystemen als Forschungsrahmen für Arbeiten
+etabliert, die etwas Neues konstruieren, statt eine bestehende Frage
+empirisch zu beantworten. Genau das ist das Ziel dieser Arbeit. Aus
+diesem Grund folgt die Konstruktion in den weiteren Kapiteln der
+Logik der Design Science Research.
+
+Design Science Research grenzt sich dabei bewusst von zwei anderen
+Forschungsperspektiven ab. Empirisch-analytische Ansätze prüfen
+bestehende Hypothesen an realen Daten und liefern Erkenntnisse über
+das, was \emph{ist}. Konstruktionsorientierte Forschung beschäftigt
+sich demgegenüber mit dem, was \emph{sein könnte}, und produziert
+dazu Artefakte, die ein Problem in einer fachlichen Domäne lösen
+sollen \citep{March1995, Hevner2004}. Diese Unterscheidung ist für
+die vorliegende Arbeit zentral. Die in
+Kapitel~\ref{chap:hintergrund} und Kapitel~\ref{chap:prozesse}
+beschriebenen Dokumentationsanforderungen im professionellen Fußball
+lassen sich nicht durch eine empirische Studie beantworten, sondern
+verlangen ein konkretes Datenmodell und eine zugehörige Architektur,
+die diese Anforderungen abbilden.
+
+Eine Alternative wäre Action Research gewesen, das die Forschung
+in die laufende Praxis eines Vereins eingebettet hätte
+\citep{Iivari2007}. Eine solche enge Anbindung hätte eine
+Kooperation mit einem Verein über mehrere Saisons vorausgesetzt und
+liegt damit außerhalb des Rahmens einer Masterarbeit. Auch ein rein
+ingenieursorientiertes Vorgehen, das ohne expliziten Forschungsrahmen
+direkt in Implementierung übergeht, wurde verworfen, weil es die
+wissenschaftliche Einordnung der Konstruktionsentscheidungen
+erschwert. Design Science Research bietet hier einen Mittelweg. Sie
+verlangt explizite Anforderungen, eine begründete Konstruktion und
+eine nachvollziehbare Bewertung des Ergebnisses, ohne eine
+Praxisstudie vorauszusetzen \citep{Hevner2004, Peffers2007}.
+
+% -------------------------------------------------------------------------
+\section{Bezugsrahmen: Drei Zyklen nach Hevner}
+\label{sec:methodik:zyklen}
+
+\citet{Hevner2007} ordnet Design Science Research in drei
+ineinandergreifende Zyklen ein, die zwischen drei Bereichen vermitteln.
+Die \emph{Umgebung} bezeichnet den Kontext, in dem ein Problem
+auftritt, der \emph{Forschungsbereich} den eigentlichen Ort der
+Konstruktion und Bewertung, und die \emph{Wissensbasis} jenen
+Bestand an Theorien, Methoden und bestehenden Artefakten, auf den
+sich die Konstruktion stützt und in den neue Erkenntnis zurückfließt.
+
+Der \emph{Relevance Cycle} verbindet die Umgebung mit dem
+Forschungsbereich. Aus der Umgebung kommen die Anforderungen, gegen
+die das Artefakt zu prüfen ist; in die Umgebung wird das Artefakt
+zur Anwendung zurückgespielt. Im Kontext dieser Arbeit umfasst die
+Umgebung den medizinischen Vereinsalltag im professionellen Fußball,
+die beteiligten Akteursgruppen und die rechtlichen
+Rahmenbedingungen. Diese Umgebung wurde in
+Kapitel~\ref{chap:hintergrund} und Kapitel~\ref{chap:prozesse}
+aufgearbeitet und bildet die Grundlage der späteren
+Anforderungsformulierung.
+
+Der \emph{Rigor Cycle} verbindet den Forschungsbereich mit der
+Wissensbasis. Aus der Wissensbasis stammen jene Theorien, Methoden
+und bestehenden Artefakte, auf die sich die Konstruktion stützt; in
+die Wissensbasis wandern neue Erkenntnisse zurück. Für diese Arbeit
+speist sich die Wissensbasis aus drei Quellen, nämlich der
+sportmedizinischen Literatur zur Erfassung von Verletzungen und
+Gesundheitsproblemen \citep{Fuller2006, Bahr2020, Walden2023}, den
+etablierten Funktionsmodellen klinischer Informationssysteme
+\citep{IOM2003, HL7EHR2014} sowie den einschlägigen Standards der
+medizinischen Informatik wie HL7~FHIR und openEHR.
+
+Der \emph{Design Cycle} liegt zwischen Relevance und Rigor Cycle.
+In ihm wird das Artefakt iterativ entworfen, gebaut und gegen die
+Anforderungen evaluiert. Diese innere Schleife ist der eigentliche
+Konstruktionskern der Arbeit und wird in den
+Kapiteln~\ref{chap:datenmodell} und~\ref{chap:architektur} sichtbar.
+
+Abbildung~\ref{fig:methodik:hevner} zeigt diese Zuordnung. Die drei
+Zyklen sind keine linearen Phasen, sondern verlaufen parallel und
+beeinflussen sich wechselseitig. Eine im Design Cycle aufgedeckte
+Schwäche kann eine erneute Konsultation der Wissensbasis auslösen,
+ebenso wie ein nachgereichter Hinweis aus der Umgebung den Entwurf
+verändern kann.
+
+\begin{figure}[h]
+    \centering
+    \input{figures/hevner_three_cycle}
+    \caption[Drei Zyklen der Design Science Research]
+            {Drei-Zyklen-Sicht der Design Science Research, eingeordnet
+             auf die vorliegende Arbeit. Eigene Darstellung in Anlehnung
+             an \citet{Hevner2007}.}
+    \label{fig:methodik:hevner}
+\end{figure}
+
+% -------------------------------------------------------------------------
+\section{Vorgehensmodell nach Peffers}
+\label{sec:methodik:peffers}
+
+Während der Bezugsrahmen nach \citet{Hevner2007} die Stellung der
+Forschung beschreibt, liefert das von \citet{Peffers2007} entwickelte
+Design Science Research Methodology Process Model das prozessuale
+Vorgehen. Es unterscheidet sechs Aktivitäten, die in
+Abbildung~\ref{fig:methodik:peffers} dargestellt sind und im
+Folgenden auf die Kapitel dieser Arbeit übertragen werden.
+
+\begin{figure}[h]
+    \centering
+    \input{figures/peffers_dsrm}
+    \caption[Vorgehensmodell der Design Science Research]
+            {Sechs Aktivitäten der Design Science Research nach
+             \citet{Peffers2007} sowie deren Zuordnung zu den
+             Kapiteln dieser Arbeit. Eigene Darstellung.}
+    \label{fig:methodik:peffers}
+\end{figure}
+
+Den Ausgangspunkt bildet die Aktivität \emph{Problem Identification
+and Motivation}, in der das fachliche Problem benannt und seine
+Relevanz begründet wird. Diese Aufgabe wird in
+Kapitel~\ref{chap:hintergrund} und Kapitel~\ref{chap:prozesse}
+geleistet. Dort wird gezeigt, dass medizinische Information im
+professionellen Fußball verteilt entsteht, in interdisziplinären
+Entscheidungen genutzt wird und dabei nicht durch ein einheitliches
+Dokumentationsmodell gestützt ist.
+
+Aus dem identifizierten Problem werden in der zweiten Aktivität,
+\emph{Define Objectives of a Solution}, die Ziele eines möglichen
+Lösungsartefakts abgeleitet. Sie werden im Rahmen dieser Arbeit
+nicht erfunden, sondern aus den vorangegangenen Kapiteln gewonnen
+und in Kapitel~\ref{chap:anforderungen} als explizite Anforderungen
+formuliert. Dabei wird zwischen einer allgemeinen Basisschicht
+eines EHR-nahen Systems und einer fußballspezifischen Erweiterung
+unterschieden.
+
+Die dritte Aktivität, \emph{Design and Development}, umfasst die
+eigentliche Konstruktion des Artefakts. Sie wird in
+Kapitel~\ref{chap:datenmodell} durch das konzeptionelle Datenmodell
+und in Kapitel~\ref{chap:architektur} durch die
+Software-Architektur abgedeckt. Beide Kapitel arbeiten gegen die in
+Kapitel~\ref{chap:anforderungen} formulierten Ziele und greifen auf
+die in Abschnitt~\ref{sec:methodik:zyklen} beschriebene
+Wissensbasis zurück.
+
+In der \emph{Demonstration} wird gezeigt, dass das Artefakt zur
+Lösung mindestens einer Instanz des Problems verwendet werden kann
+\citep{Peffers2007}. Diese Aktivität wird in der vorliegenden
+Arbeit zweistufig realisiert. Innerhalb von
+Kapitel~\ref{chap:datenmodell} wird ein illustrativer
+Hamstring-Verlauf am Modell durchgespielt; in
+Kapitel~\ref{chap:prototyp} wird das Modell anschließend in einen
+lauffähigen Prototyp überführt, an dem dieselbe Verlaufslogik
+operativ nachvollzogen werden kann.
+
+Die \emph{Evaluation} beurteilt, wie gut das Artefakt seine Ziele
+erfüllt. Form und Tiefe dieser Beurteilung sind methodisch nicht
+festgeschrieben, sondern an den Reifegrad des Artefakts und das
+verfügbare Setting anzupassen \citep{Hevner2004, Venable2016}; die
+für diese Arbeit gewählte Strategie wird in
+Abschnitt~\ref{sec:methodik:evaluation} dargestellt. Die abschließende
+Aktivität \emph{Communication} umfasst die wissenschaftliche und
+praktische Verbreitung der Ergebnisse. Im Rahmen einer Masterarbeit
+fällt sie mit der Arbeit selbst zusammen; ihre strukturierte
+Darstellung folgt den Empfehlungen von \citet{Gregor2013} für die
+Publikation von Design-Science-Arbeiten, in denen Problem, Ziele,
+Artefakt, Bewertung und Beitrag deutlich voneinander getrennt werden.
+
+Tabelle~\ref{tab:methodik:mapping} fasst die Zuordnung der sechs
+Aktivitäten zu den Kapiteln dieser Arbeit zusammen.
+
+\begin{table}[h]
+    \centering
+    \caption[Zuordnung der DSR-Aktivitäten zu den Kapiteln]
+            {Zuordnung der sechs Aktivitäten der Design Science
+             Research nach \citet{Peffers2007} zu den Kapiteln
+             dieser Arbeit.}
+    \label{tab:methodik:mapping}
+    \begin{tabular}{p{4.2cm}p{2.8cm}p{6.5cm}}
+        \toprule
+        \textbf{Aktivität} & \textbf{Kapitel} & \textbf{Inhaltlicher Beitrag} \\
+        \midrule
+        Problem Identification &
+        \ref{chap:hintergrund}, \ref{chap:prozesse} &
+        Verteilte Entstehung medizinischer Information, Grenzen
+        epidemiologischer Surveillance, Anforderungen aus dem
+        Vereinsalltag. \\[2pt]
+        Define Objectives &
+        \ref{chap:anforderungen} &
+        Allgemeine EHR-nahe Basisanforderungen sowie
+        fußballspezifische Erweiterungen. \\[2pt]
+        Design \& Development &
+        \ref{chap:datenmodell}, \ref{chap:architektur} &
+        Konzeptionelles Datenmodell mit Drei-Schichten-Architektur
+        und zugehörige Software-Architektur. \\[2pt]
+        Demonstration &
+        \ref{chap:datenmodell}, \ref{chap:prototyp} &
+        Illustrativer Hamstring-Verlauf am Modell sowie prototypische
+        Implementierung. \\[2pt]
+        Evaluation &
+        \ref{chap:diskussion} &
+        Anforderungs-Walkthrough, qualitative Bewertung,
+        offene Punkte. \\[2pt]
+        Communication &
+        gesamte Arbeit &
+        Strukturierte Darstellung gemäß \citet{Gregor2013}. \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+% -------------------------------------------------------------------------
+\section{Artefakttyp und Konstruktionsgegenstand}
+\label{sec:methodik:artefakt}
+
+Design Science Research unterscheidet vier Typen von Artefakten.
+\emph{Constructs} bezeichnen Begriffe und Vokabular einer Domäne,
+\emph{Models} beschreiben Zusammenhänge zwischen diesen Begriffen,
+\emph{Methods} legen Verfahren zur Durchführung von Aufgaben fest
+und \emph{Instantiations} stellen lauffähige Umsetzungen dar
+\citep{March1995}. \citet{Gregor2013} ergänzen diese Liste um
+\emph{Design Theories} als die abstrakteste Form, die jedoch über
+den Anspruch einer Masterarbeit hinausgeht.
+
+Die vorliegende Arbeit produziert Artefakte aus drei dieser Typen.
+Die in Kapitel~\ref{chap:datenmodell} eingeführten Kernobjekte und
+Beziehungen bilden ein \emph{Modell} im Sinne von
+\citet{March1995}, indem sie die in der sportmedizinischen
+Literatur uneinheitlich strukturierten Parameter
+\citep{Fuller2006, Clarsen2014, Bahr2020} zu interpretierbaren
+Entitäten ordnen und deren Verhältnisse zueinander beschreiben. Die
+in Abschnitt~\ref{sec:datenmodell:hierarchie} eingeführte
+Hierarchie als Bauprinzip stellt darüber hinaus eine
+\emph{Methode} dar; sie beschreibt, wie aus wenigen
+Beziehungstypen beliebige Verlaufsstrukturen aufgebaut werden
+können, ohne für jede Variante eine eigene Entitätsklasse
+einzuführen. Der in Kapitel~\ref{chap:prototyp} entwickelte
+Prototyp schließlich ist eine \emph{Instantiation}, also eine
+lauffähige Umsetzung des Modells, an der dessen Tragfähigkeit
+geprüft wird.
+
+Diese explizite Benennung der Artefakttypen ist nicht nur eine
+methodische Etikette. Sie macht sichtbar, auf welcher
+Abstraktionsebene jedes Kapitel arbeitet, und damit auch, woran
+das jeweilige Ergebnis zu messen ist. Ein Modell ist an seiner
+inneren Konsistenz und an der Abdeckung der Anforderungen zu
+prüfen, ein Prototyp daran, ob er das Modell in lauffähige
+Software überführt \citep{Hevner2004, Venable2016}.
+
+% -------------------------------------------------------------------------
+\section{Evaluierungsstrategie}
+\label{sec:methodik:evaluation}
+
+\citet{Hevner2004} listet fünf Klassen möglicher
+Evaluierungsmethoden für Design-Science-Artefakte auf, nämlich
+beobachtende, analytische, experimentelle, testende und
+deskriptive Verfahren. \citet{Venable2016} ordnen diese in einem
+Framework, das als FEDS bezeichnet wird, entlang zweier
+Dimensionen ein, der Unterscheidung zwischen künstlichen und
+naturalistischen Verfahren sowie jener zwischen formativen und
+summativen Zielen. Beide Quellen betonen, dass die Wahl der
+Evaluierungsstrategie an die Forschungsfrage, den Reifegrad des
+Artefakts und das verfügbare Setting angepasst werden muss; eine
+vollständige naturalistische Evaluation, etwa der Einsatz im
+laufenden Vereinsbetrieb, ist nicht in jeder Arbeit leistbar und
+auch nicht in jeder Arbeit nötig.
+
+Für die vorliegende Arbeit wird eine mehrstufige, überwiegend
+künstliche und in Teilen formative Evaluation gewählt, die aus
+drei Bestandteilen besteht. Den ersten Bestandteil bildet ein
+\emph{Anforderungs-Walkthrough}, in dem die in
+Kapitel~\ref{chap:anforderungen} formulierten Anforderungen am
+entwickelten Datenmodell und an der Software-Architektur
+nachvollzogen werden. Für jede Anforderung wird gezeigt, an
+welcher Stelle des Modells beziehungsweise der Architektur sie
+abgebildet ist, oder begründet, warum sie bewusst nicht im
+Prototyp realisiert wird. Diese Form entspricht einer
+analytischen Evaluation nach \citet{Hevner2004} und ist in der
+Design-Science-Literatur als \emph{Informed Argument} etabliert
+\citep{Venable2016}.
+
+Den zweiten Bestandteil bildet die \emph{Demonstration am
+Beispielfall}. Der in
+Tabelle~\ref{tab:datenmodell:hamstring} skizzierte
+Hamstring-Verlauf dient als Demonstrationsfall im Sinne der
+DSRM-Aktivität \emph{Demonstration} \citep{Peffers2007}. Er zeigt,
+dass die im Modell vorgesehenen Beziehungslogiken die typischen
+Verläufe einer im Profifußball häufigen Verletzung
+\citep{Ekstrand2023} abbilden können, einschließlich der
+Phasenwechsel, Komplikationen und Rezidive. Methodisch entspricht
+dies einer als \emph{Illustrative Scenario} bezeichneten
+Evaluation \citep{Peffers2012}.
+
+Den dritten Bestandteil bildet die \emph{prototypische Umsetzung}.
+Mit dem in Kapitel~\ref{chap:prototyp} dokumentierten Prototyp
+wird geprüft, ob das Modell in lauffähige Software überführt
+werden kann, ohne dass tragende Konstruktionsentscheidungen
+aufgegeben werden müssen. Der Prototyp dient dabei nicht als
+Produktivsystem, sondern als technischer Lackmustest des Modells.
+Diese Form der Evaluation ordnen \citet{Venable2016} dem
+Quadranten \emph{Technical Risk and Efficacy} zu, also einem
+künstlichen, summativen Verfahren mit Fokus auf der inneren
+Tragfähigkeit des Artefakts.
+
+Bewusst nicht eingesetzt werden in dieser Arbeit eine
+naturalistische Feldstudie, eine quantitative Performance-Messung
+und eine breit angelegte Expertenbefragung. Die Gründe sind
+pragmatischer Natur. Eine naturalistische Evaluation setzte den
+produktiven Einsatz in einem Verein über mehrere Saisons voraus
+und überschreitet damit den zeitlichen Rahmen einer Masterarbeit.
+Quantitative Performance-Aussagen sind ohne realistische
+Datenmengen wenig belastbar; sie werden in
+Abschnitt~\ref{sec:architektur:offen} als offener Punkt für
+weiterführende Arbeiten ausgewiesen.
+
+% -------------------------------------------------------------------------
+\section{Abgrenzung und methodische Reflexion}
+\label{sec:methodik:abgrenzung}
+
+Die getroffene methodische Wahl bringt drei bewusste Beschränkungen
+mit sich, die hier offengelegt werden. Die erste betrifft die
+Wissensbasis. Die in Kapitel~\ref{chap:hintergrund} und
+Kapitel~\ref{chap:prozesse} identifizierten Anforderungen wurden aus
+der sportmedizinischen und medizinisch-informatischen Literatur
+abgeleitet, nicht aus einer strukturierten empirischen Erhebung in
+Vereinen. Die Anforderungen sind damit gut belegt, aber nicht
+erschöpfend. Vereine können in der Praxis weitere, kontextspezifische
+Anforderungen formulieren, die das Modell ergänzen oder akzentuieren
+würden.
+
+Die zweite Beschränkung betrifft die Generalisierbarkeit. Eine
+Aussage über die Übertragbarkeit auf andere Mannschaftssportarten
+oder auf den Frauenfußball, in dem die Verletzungsstruktur in Teilen
+abweicht \citep{LopezValenciano2020, Larruskain2018}, lässt sich aus
+dieser Arbeit nicht zwingend ableiten. Die Konstruktionsprinzipien
+sind so gewählt, dass eine Übertragung möglich erscheint; ihr
+Nachweis bleibt jedoch zukünftigen Arbeiten vorbehalten.
+
+Die dritte Beschränkung betrifft den Anspruch des Beitrags. Diese
+Arbeit verzichtet darauf, eine \emph{Design Theory} im Sinne von
+\citet{Gregor2013} vorzulegen. Die abgelieferten Artefakte sind ein
+konkretes Modell, ein Konstruktionsprinzip und ein Prototyp; eine
+darüber hinausgehende Theorie würde wiederholte Anwendung in
+unterschiedlichen Kontexten und systematische Beobachtung der
+Anwendungseffekte voraussetzen.
+
+Diese Beschränkungen sind in der Design-Science-Literatur ausdrücklich
+zugelassen \citep{Hevner2004, Gregor2013}. Wesentlich ist nicht, dass
+ein Artefakt vollständig evaluiert wird, sondern dass die gewählte
+Evaluierungstiefe zum Reifegrad des Artefakts passt und ihre Grenzen
+benannt werden. Genau dieser Anspruch leitet die Konstruktion in den
+folgenden Kapiteln.

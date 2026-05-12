@@ -1,0 +1,241 @@
+\chapter{Medizinische Prozesse im professionellen Fußball}
+\label{chap:prozesse} 
+Kapitel~\ref{chap:theoretischer_hintergrund} hat gezeigt, dass medizinische 
+Information im professionellen Fußball in unterschiedlichen 
+Dokumentationskontexten entsteht und von verschiedenen 
+Akteursgruppen mit unterschiedlicher Zielsetzung genutzt wird. 
+Die dort beschriebenen Parameter machen sichtbar, \textit{welche} 
+Informationen in der sportmedizinischen Literatur erfasst werden. 
+Offen geblieben ist dabei, in welchen medizinischen Prozessen 
+diese Informationen im Vereinsalltag tatsächlich entstehen und 
+welche funktionalen Zusammenhänge zwischen ihnen bestehen.
+
+Dieses Kapitel schließt diese Lücke. Es beschreibt die 
+wiederkehrenden medizinischen Prozesse im professionellen Fußball als funktionale Module und legt damit die inhaltliche Grundlage für die in Kapitel~\ref{chap:anforderungen} formulierten Systemanforderungen sowie das in Kapitel~\ref{chap:modell} entwickelte konzeptionelle Datenmodell.
+
+Die Identifikation dieser Module folgt der in 
+Abschnitt~\ref{sec:datendomains} beschriebenen Methodik: 
+Maßgeblich ist nicht die terminologische Bezeichnung einzelner 
+Parameter, sondern die funktionale Rolle, die ein Informationsbereich 
+im medizinischen Vereinsalltag einnimmt. Ein Modul wird dann 
+als eigenständig betrachtet, wenn es einen abgrenzbaren 
+medizinischen Prozess beschreibt, der spezifische 
+Dokumentationsanforderungen erzeugt und von anderen Prozessen 
+inhaltlich unterscheidbar ist.
+
+\section{Gesundheitsproblem-Management}
+\label{sec:gesundheitsproblem_management}
+
+Gesundheitsprobleme sind der Ausgangspunkt medizinischer 
+Dokumentation im professionellen Fußball. Wie in 
+Abschnitt~\ref{sec:verletzungen} dargestellt, treten Verletzungen 
+im Verlauf einer Saison regelmäßig auf und führen zu 
+Einschränkungen der sportlichen Verfügbarkeit. Im medizinischen 
+Vereinsalltag geht es jedoch nicht primär um die statistische 
+Erfassung dieser Ereignisse, sondern um ihre Betreuung als 
+individuelle Fälle.
+
+Ein Gesundheitsproblem entsteht im Vereinskontext nicht als 
+abstrakte Kategorie, sondern als konkretes Ereignis, das weitere 
+medizinische Handlungen nach sich zieht. Es bildet den Bezugspunkt, 
+dem nachfolgende Diagnosen, Befunde, Maßnahmen und 
+Statusveränderungen zugeordnet werden. Diese Funktion als 
+prozessauslösende Einheit unterscheidet die vereinsinterne 
+Dokumentationslogik grundlegend von epidemiologischen 
+Surveillance Ansätzen, deren Grenzen in 
+Abschnitt~\ref{sec:surveillance_limits} beschrieben wurden.
+
+Die sportmedizinische Literatur unterscheidet vier Typen von 
+Gesundheitsproblemen. Verletzungen entstehen durch ein konkretes 
+körperliches Ereignis und lassen sich über Mechanismus, Lokalisation 
+und Kontext beschreiben \citep{Walden2023, Fuller2006}. Akute 
+Erkrankungen sind kurzzeitige, oft infektiöse Gesundheitsstörungen 
+ohne Verletzungsbezug \citep{Walden2023}. Chronische Erkrankungen 
+verlaufen über längere Zeiträume und brauchen eine laufende 
+Verlaufsdokumentation. Mentale Gesundheitsprobleme sind ein 
+eigenständiger Bereich, der im Profifußball zunehmend systematisch 
+erfasst wird \citep{Pillay2024}.
+
+Diese Unterscheidung ist für das vorliegende Modell relevant, 
+weil unterschiedliche Problemtypen unterschiedliche 
+Dokumentationsanforderungen erzeugen. Während eine akute 
+Verletzung einen definierten Zeitpunkt des Auftretens besitzt, 
+entwickeln sich Überlastungsprobleme schleichend und erfordern 
+eine kontinuierliche Verlaufsdokumentation \citep{Bahr2020}. 
+Für das Gesundheitsproblem-Management bedeutet dies, dass ein 
+einheitliches Dokumentationsmodell flexibel genug sein muss, 
+um beide Entstehungsmuster abzubilden.
+
+\section{Diagnostik und Befunde}
+\label{sec:diagnostik}
+
+Diagnostische Information entsteht im Verlauf eines 
+Gesundheitsproblems fortlaufend und aus unterschiedlichen Quellen. 
+Wie in Abschnitt~\ref{sec:info_structures} beschrieben, werden 
+klinische Befunde, Ergebnisse bildgebender Diagnostik und 
+funktionelle Assessments in unterschiedlichen organisatorischen 
+Kontexten erzeugt und müssen für die medizinische Beurteilung 
+eines Falls zusammengeführt werden.
+
+Diagnostische Befunderhebung findet nicht nur in klinischen 
+Einrichtungen statt. Physiotherapeutische Untersuchungen, 
+sportmedizinische Funktionstests und ärztliche Verlaufsbeurteilungen 
+liefern fortlaufend Informationen für Behandlung und Rehabilitation 
+\citep{Impellizzeri2020}. Für die medizinische Beurteilung zählt 
+dabei die Entwicklung eines Befunds im Verlauf, nicht der einzelne 
+Messwert (vgl. Abschnitt~\ref{sec:decision_processes}).
+
+Für den vorliegenden Kontext lassen sich zwei funktional 
+unterschiedliche Bereiche unterscheiden. Befunde beschreiben 
+einen beobachteten oder erhobenen Zustand zu einem bestimmten 
+Zeitpunkt: Schmerz, Schwellung, Beweglichkeitseinschränkung 
+oder klinische Auffälligkeit. Sie sind qualitativ und beziehen sich auf einen konkreten 
+Körperbereich. Diagnosen stellen die fachliche Einordnung eines Gesundheitsproblems 
+dar und können durch standardisierte Klassifikationssysteme 
+strukturiert werden. In der sportmedizinischen Praxis kommen dabei
+ICD-10 beziehungsweise ICD-11 für die klinische
+Diagnosecodierung, ICPC-2 für den hausärztlich-erstversorgenden Kontext
+sowie SNOMED~CT für eine differenziertere
+klinische Beschreibung zum Einsatz.
+
+\section{Behandlung und Maßnahmen}
+\label{sec:massnahmen}
+
+Therapeutische Maßnahmen bilden den handlungsbezogenen Teil 
+medizinischer Dokumentation. Sie beschreiben, was im Verlauf 
+eines Gesundheitsproblems konkret unternommen wurde, welche 
+Interventionen durchgeführt, welche Medikamente verabreicht 
+und welche rehabilitativen Schritte eingeleitet wurden.
+
+Im professionellen Fußball ist eine Behandlung in der Regel das 
+Ergebnis interdisziplinärer Zusammenarbeit. Wie in 
+Abschnitt~\ref{sec:stakeholder} dargestellt, tragen Teamärzte, 
+Physiotherapeuten, Athletiktrainer und weitere therapeutische 
+Fachkräfte zu unterschiedlichen Zeitpunkten und mit 
+unterschiedlichen fachlichen Perspektiven zur Betreuung eines 
+Spielers bei \citep{Creighton2010}. Die Dokumentation von 
+Maßnahmen muss daher nicht nur den Inhalt einer Intervention 
+festhalten, sondern auch deren fachlichen Ursprung, den Zeitpunkt 
+der Durchführung sowie den Bezug zu einem konkreten 
+Gesundheitsproblem.
+
+Erfahrungen aus verschiedenen Fußballligen zeigen, dass die 
+strukturierte Erfassung therapeutischer Maßnahmen mit 
+organisatorischen Herausforderungen verbunden ist, insbesondere 
+wenn mehrere Akteure gleichzeitig in die Betreuung eines Spielers 
+eingebunden sind \citep{Tabben2025}. Dies unterstreicht die 
+Notwendigkeit einer klaren Dokumentationsstruktur, die 
+interdisziplinäre Beiträge fallbezogen zusammenführt und 
+zugleich rollenbezogen ausweisbar macht.
+
+Medikamentöse Behandlung stellt einen eigenständigen 
+Teilbereich dar. Medikationen besitzen einen definierten Beginn 
+und ein mögliches Ende und müssen in Bezug zu einem aktiven 
+Gesundheitsproblem dokumentiert werden. Wechselwirkungen zwischen 
+gleichzeitig verabreichten Medikamenten sind ein etabliertes 
+Thema klinischer Entscheidungsunterstützung und werden in 
+produktiven Systemen durch dedizierte Pharma-Datenbanken 
+abgedeckt. Das vorliegende Modell dokumentiert Medikationen 
+strukturiert und ermöglicht damit die Integration externer 
+Drug-Safety-Dienste, implementiert diese jedoch nicht selbst.
+
+\section{Return to Play Prozess}
+\label{sec:rtp}
+
+Der Return-to-Play-Prozess (RTP) ist von allen fünf Modulen am stärksten fußballspezifisch geprägt. Er beschreibt den strukturierten Verlauf, 
+durch den ein Spieler nach einem Gesundheitsproblem schrittweise 
+in den Wettkampfbetrieb zurückgeführt wird.
+
+In der sportmedizinischen Literatur bezeichnet RTP keinen
+einzelnen Zeitpunkt, sondern einen Prozess \citep{Ardern2016,
+Creighton2010, Dixon2026}. Eine Differenzierung in drei aufeinanderfolgende
+Elemente wurde vorgeschlagen \citep{Ardern2016}: Return to
+Participation bezeichnet die Wiederaufnahme einer
+möglicherweise eingeschränkten Trainingsteilnahme, Return to
+Sport die Rückkehr in den organisierten Sportbetrieb, und
+Return to Performance die vollständige Wiederherstellung der
+individuellen Leistungsfähigkeit auf dem Niveau vor dem
+Gesundheitsproblem. Eine aktuelle narrative Review zur Praxis im
+professionellen Männerfußball \citep{Dixon2026} verfeinert das
+Phasen-Modell zusätzlich um den Zwischenschritt \emph{Return to
+Training} (RTT) mit den Sub-Phasen Partial Team Interaction, Team
+Interaction, Non-contact Modification, Contact Modification und Full
+Integration. Diese feinere Stufung bildet den schrittweisen Übergang
+zwischen Rehabilitation und Wettkampf-Teilnahme ab.
+
+RTP ist dabei nicht dasselbe wie Rehabilitation. Rehabilitation 
+beschreibt den therapeutischen Prozess der Wiederherstellung 
+körperlicher Funktion. RTP schließt darüber hinaus die 
+Beurteilung ein, ob die wiederhergestellte Funktion ausreicht, 
+um unter den spezifischen Anforderungen des Wettkampfbetriebs 
+sicher teilzunehmen, und wer diese Beurteilung auf welcher 
+Grundlage trifft \citep{Creighton2010}.
+
+Der Prozess ist nicht zeitbasiert, sondern kriterienbasiert:
+Der Übergang von einer Belastungsstufe zur nächsten hängt
+nicht vom Ablauf einer festgelegten Zeitspanne ab, sondern
+vom Erreichen definierter funktioneller, klinischer oder
+leistungsbezogener Schwellenwerte \citep{Dixon2026, McCall2019, Doege2021}.
+Die tatsächliche Dauer bis zur Rückkehr ins Wettkampfgeschehen variiert
+erheblich zwischen Verletzungstypen \citep{Ekstrand2020RTP}. 
+Spieler, die eine Phase des RTP Prozesses vorzeitig verlassen, 
+weisen im ersten Pflichtspiel nach der Rückkehr eine um 50\,\% 
+höhere Wiederverletzungswahrscheinlichkeit auf \citep{Mitchell2024}.
+
+Der Teilnahmestatus eines Spielers ergibt sich dabei als 
+abgeleitete Größe aus dem Zusammenspiel von aktivem 
+Gesundheitsproblem, aktueller RTP-Phase und dokumentierten 
+Messwerten. Er wird nicht manuell eingetragen, sondern durch 
+das System auf Basis dokumentierter Informationen berechnet 
+und kann bei Bedarf durch den verantwortlichen Arzt bestätigt 
+oder begründet überschrieben werden.
+
+\section{Mentale Gesundheit und Wellness}
+\label{sec:wellness}
+
+Wellness und mentale Gesundheit bilden einen eigenständigen 
+Informationsbereich, der im professionellen Fußball zunehmend 
+systematisch erfasst wird. Der Bereich wird dabei aus zwei Perspektiven 
+betrachtet: als eigenständiges Schutzgut und als medizinisch relevanter
+Einflussfaktor auf Verletzungsrisiko und Rehabilitationsverlauf.
+
+Die wissenschaftliche Literatur belegt, dass mentale 
+Gesundheitsprobleme im professionellen Fußball weit verbreitet 
+sind. Bis zu 38\,\% der aktiven Profifußballer berichten 
+Symptome von Angst oder Depression \citep{Pillay2024}. 
+Relevant im Kontext dieser Arbeit ist der 
+Zusammenhang zwischen schweren Verletzungen und mentaler 
+Gesundheit: Spieler mit Ausfallzeiten von 28 Tagen oder mehr 
+weisen ein zwei bis vierfach erhöhtes Risiko für Symptome 
+häufiger psychischer Störungen auf, darunter Depression, 
+Angst und Schlafstörungen \citep{Powell2025}. Mentale 
+Gesundheit ist damit nicht von physischer Gesundheit zu 
+trennen, sondern Teil desselben medizinischen Verlaufs.
+
+Darüber hinaus können subjektive Wellness-Parameter als 
+Frühindikator für Verletzungsrisiken und Erholungszustände 
+dienen. Wellness-Fragebögen erfassen Dimensionen wie 
+Schlafqualität, Müdigkeit, Muskelschmerzen und psychische 
+Belastung als tägliche Selbstauskunft des Spielers 
+\citep{McCall2019}. Diese Selbstauskünfte unterscheiden sich 
+von klinisch erhobenen Befunden, sind aber für die 
+Gesamtbeurteilung des Gesundheitszustands und die Steuerung 
+von Belastungen relevant.
+
+Eine besondere Schnittstelle zwischen diesem Modul und dem 
+RTP-Prozess bildet die psychologische Bereitschaft zur 
+Rückkehr in den Wettkampfbetrieb. In einer 
+Expertenbefragung zur Adduktorenverletzung erhielt das 
+subjektive Feedback des Spielers den höchsten Konsenswert 
+aller bewerteten RTP-Kriterien \citep{Vergani2025}. Mentale 
+Bereitschaft ist damit nicht nur ein Aspekt des 
+Wohlbefindens, sondern ein medizinisch relevantes Kriterium 
+für Freigabeentscheidungen.
+
+Die Zuständigkeit für mentale Gesundheit im Vereinsalltag 
+ist interdisziplinär organisiert. Sportpsychologen, 
+Teamärzte, Physiotherapeuten tragen gemeinsam zur Betreuung bei \citep{James2025}. 
+Dies erzeugt dieselben Anforderungen an rollenbasierte 
+Informationsbereitstellung, die bereits in 
+Abschnitt~\ref{sec:rollenbasiert} für andere medizinische 
+Bereiche beschrieben wurden.

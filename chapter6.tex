@@ -1,0 +1,522 @@
+\chapter{Konzeptionelles Datenmodell medizinischer Information im professionellen Fußball}
+\label{chap:modell}
+
+Die in Kapitel~\ref{chap:theoretischer_hintergrund} und
+Kapitel~\ref{chap:prozesse} herausgearbeiteten Dokumentations- und
+Prozesszusammenhänge sowie die in Kapitel~\ref{chap:anforderungen}
+formulierten Anforderungen bilden die Grundlage für die nachfolgende
+Modellbildung. Ziel dieses Kapitels ist es, ein konzeptionelles
+Datenmodell zu entwickeln, das die identifizierten Informationsbereiche
+und ihre Zusammenhänge im medizinischen Vereinsworkflow abbildet.
+
+Das Modell soll vollständig genug sein, um alle in
+Kapitel~\ref{chap:prozesse} beschriebenen Module abzudecken, zugleich
+aber flexibel genug, um unterschiedliche Vereinspraktiken zuzulassen,
+und dort standardisiert, wo Vergleichbarkeit zwischen Vereinen oder
+mit klinischen Systemen erforderlich ist.
+
+
+\section{Vom Parameterkatalog zu fachlichen Entitäten}
+\label{sec:fachliche_entitaeten}
+
+Die in Tabelle~\ref{tab:parametervergleich} ausgewerteten Parameter
+machen wiederkehrende inhaltliche Kerne sportmedizinischer
+Dokumentation sichtbar. Sie liegen dort jedoch überwiegend als
+einzelne Beschreibungsmerkmale vor und bilden den Zusammenhang
+zwischen diagnostischen Befunden, therapeutischen Maßnahmen,
+Verlaufseinträgen und Statusbeurteilungen nicht ab. Wie in
+Abschnitt~\ref{sec:info_structures} und
+Kapitel~\ref{chap:anforderungen} gezeigt, entstehen im Verlauf
+eines Falls mehrere medizinische Einträge, die von unterschiedlichen
+Akteuren erzeugt, fortlaufend ergänzt und gemeinsam genutzt werden.
+Eine parameterbasierte Sicht reicht für diese Anforderungen nicht aus.
+
+Die fachliche Spezifikation des Modells erfolgt daher nicht auf Ebene
+isolierter Parameter, sondern durch \textit{fachliche Entitäten}.
+Diese bündeln zusammengehörige Einzelangaben zu medizinisch
+interpretierbaren Einheiten. Ausschlaggebend für die Modellierung
+einer eigenständigen Entität ist nicht die direkte Übersetzung
+einzelner Parameter in Datenmerkmale, sondern die Frage, ob mehrere
+Informationen im medizinischen Workflow einen gemeinsamen fachlichen
+Zusammenhang bilden und als eigenständiges Informationsobjekt
+dokumentiert, ergänzt oder referenziert werden müssen.
+
+Die Ableitung dieser Entitäten erfolgt zweistufig. Zunächst werden aus
+der sportmedizinischen Literatur wiederkehrende sportspezifische
+Informationskerne identifiziert. Anschließend wird die Modellbildung
+auf diejenigen Informationsarten erweitert, die für die Abbildung des
+medizinischen Vereinsworkflows zusätzlich erforderlich sind, in der
+Literatur jedoch nicht systematisch beschrieben werden. Die so
+abgeleiteten Entitäten lassen sich nach ihrer Funktion im Modell
+ordnen; diese Ordnung wird im folgenden Abschnitt als
+Drei-Schichten-Architektur eingeführt.
+
+
+\section{Drei-Schichten-Architektur des Modells}
+\label{sec:drei_schichten}
+
+Die abgeleiteten fachlichen Entitäten lassen sich nach ihrer Rolle im
+medizinischen Workflow drei funktional unterschiedlichen Schichten
+zuordnen. Diese Gliederung ist nicht nur Ordnungsschema, sondern
+Architekturprinzip: Sie trennt die Verantwortlichkeiten der Objekte
+und ermöglicht damit jene Kombination, die in
+Kapitel~\ref{chap:anforderungen} gefordert wurde.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\linewidth]{Images/kernobjekte_schichten_osi.png}
+    \caption[Kernobjekte des Modells nach Schichten]{Kernobjekte des
+    konzeptionellen Modells, geordnet nach Strukturschicht,
+    Inhaltsschicht und Prozessschicht. Die Farbgebung markiert die
+    Schichtzugehörigkeit; innerhalb jeder Schicht bezeichnen die
+    Beschriftungen das verwendete Codesystem beziehungsweise die Art
+    der Codierung.}
+    \label{fig:kernobjekte}
+\end{figure}
+
+
+\subsection{Strukturschicht}
+\label{sec:strukturschicht}
+
+Die Strukturschicht enthält jene Objekte, die für jeden medizinischen
+Eintrag erforderlich sind, unabhängig von seinem fachlichen Inhalt.
+Sie beantwortet die Fragen: \textit{Für wen} entsteht ein Eintrag,
+\textit{wer} hat ihn erzeugt, \textit{wann} wurde er erfasst, und
+\textit{in welchem Zusammenhang} steht er zu anderen Einträgen.
+
+Zur Strukturschicht zählen die Objekte \textit{Spieler}, \textit{Rolle
+/ Akteur} und \textit{Work Item}. Der Spieler ist der Bezugspunkt
+aller medizinischen Einträge. Die Rolle beschreibt den fachlichen
+Urheber eines Eintrags und ist Voraussetzung für die in
+Abschnitt~\ref{sec:anf_interdisziplinaer} geforderte rollenbezogene
+Ausweisbarkeit und Zugriffskontrolle.
+
+Das \textit{Work Item} ist die Trägereinheit eines dokumentierten
+Eintrags. Es entsteht, sobald ein medizinisch relevanter Eintrag
+erfasst wird, und verknüpft den fachlichen Inhalt mit Spieler,
+erfassender Rolle und Erfassungszeitpunkt. Jedes Work Item trägt
+genau ein Inhaltsobjekt eines klar bestimmten Typs. Erfassungs"-
+ereignisse, die mehrere Einträge produzieren, etwa eine
+Untersuchung mit Befund und begleitender Messung werden nicht
+über ein gemeinsames Work Item gebündelt, sondern über die
+Hierarchie: ein übergeordnetes Anlass- oder Ereignis-Work-Item dient
+als Eltern, die Einzeleinträge hängen als Kind-Work-Items darunter.
+Auf diese Weise bleibt die Zuordnung zwischen Work Item und Inhalt
+eindeutig. Ein Work Item kann sich darüber hinaus einem anderen
+unterordnen, indem es ein Eltern-Work-Item benennt. Diese
+Eltern-Kind-Beziehung trägt die gesamte Verlaufslogik des Modells
+und wird in Abschnitt~\ref{sec:beziehungen} ausführlich behandelt.
+Das Verhältnis zwischen Work Item und Inhaltsobjekt wird in
+Abschnitt~\ref{sec:beziehungstypen} als Trägerbeziehung formal
+eingeführt.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\linewidth]{Images/Strukturschicht.png}
+\caption[Strukturschicht des Modells]{Strukturschicht des Modells:
+Spieler, Rolle und Work Item bilden den fachlich-neutralen Rahmen,
+in dem alle medizinischen Einträge entstehen. Die
+Eltern-Kind-Hierarchie der Work-Items trägt die spätere Verlaufslogik
+und wird in Abschnitt~\ref{sec:beziehungen} ausgeführt. Eigene
+Darstellung.}
+\label{fig:strukturschicht}
+\end{figure}
+
+
+\subsection{Inhaltsschicht}
+\label{sec:inhaltsschicht}
+
+Die Inhaltsschicht enthält die fachlich typisierten medizinischen
+Informationen. Jedes Inhaltsobjekt ist einem Work Item zugeordnet,
+das die strukturellen Metadaten beisteuert.
+
+Zur Inhaltsschicht zählen \textit{Diagnose}, \textit{Befund},
+\textit{Maßnahme}, \textit{Messung / Test}, \textit{Medikation},
+\textit{Impfung} sowie \textit{Wellness-Eintrag}. Die Abgrenzung
+zwischen Diagnose und Befund folgt dabei der in
+Abschnitt~\ref{sec:diagnostik} eingeführten Unterscheidung: Diagnosen
+ordnen ein Gesundheitsproblem fachlich ein, Befunde beschreiben einen
+erhobenen oder beobachteten Zustand. Subjektive Symptomangaben des
+Spielers werden im Modell als Sonderform des Befunds geführt und über
+dessen Quellenattribut als Selbstauskunft gekennzeichnet, sodass
+keine eigene Entität erforderlich ist.
+
+Diese Objekte sind im Sinne eines EHR-nahen Systems strukturiert und
+referenzieren wo möglich etablierte medizinische Klassifikationen:
+etwa ICD-10/11 und SNOMED~CT für Diagnosen und Befunde, LOINC für
+Messungen sowie ATC für Medikationen. Die Standardisierung dient zwei
+Zielen: Sie ermöglicht die vereinsübergreifende Vergleichbarkeit von
+Einträgen und schafft die Datengrundlage, auf der externe Dienste
+etwa zur Wechselwirkungsprüfung von Medikamenten ansetzen können.
+
+Zugleich ist jedes Inhaltsobjekt um vereinsspezifische Erweiterungen
+ergänzbar, ohne dass die Standardstruktur verletzt wird. Damit
+erfüllt das Modell die in Kapitel~\ref{chap:anforderungen}
+formulierte Anforderung, eine gemeinsame Datenbasis zu unterstützen,
+ohne unterschiedliche Vereinspraktiken auszuschließen.
+
+
+\subsection{Prozessschicht}
+\label{sec:prozessschicht}
+
+Die Prozessschicht enthält jene Objekte, die zusammengehörige Einträge
+zu medizinisch sinnvollen Verläufen bündeln. Anders als die Struktur-
+und die Inhaltsschicht enthält sie jedoch keine eigenen
+Entitätsklassen. Ihre Objekte sind Muster, die durch die
+Work-Item-Hierarchie aus Abschnitt~\ref{sec:beziehungen} realisiert
+werden. Sie werden hier dennoch als unterscheidbare Konzepte
+beschrieben, weil sie im Vereinsalltag als solche behandelt werden.
+
+Zur Prozessschicht zählen \textit{Gesundheitsproblem},
+\textit{RTP-Verlauf}, \textit{Freigabeentscheidung} und
+\textit{Teilnahmestatus}. Das Gesundheitsproblem ist der zentrale
+Verlaufsträger, an dem sich Diagnosen, Befunde, Maßnahmen und
+Medikationen bündeln. Der RTP-Verlauf bildet den kriterienbasierten
+Rückkehrprozess nach Abschnitt~\ref{sec:rtp}. Die
+Freigabeentscheidung dokumentiert keinen medizinischen Inhalt im
+engeren Sinn, sondern einen Zustandsübergang im RTP-Verlauf; sie
+referenziert die zugrundeliegenden Befunde, Messungen und
+Wellness-Einträge.
+
+Wie in Abschnitt~\ref{sec:rtp} beschrieben, ist der
+\textit{Teilnahmestatus} eine abgeleitete Größe. Seine Achsen orientieren
+sich an etablierten Klassifikationen aus der sportmedizinischen Literatur,
+insbesondere am OSTRC-Schema zur Trainingsteilnahme
+\citep{Clarsen2013} und am Return-to-Sport-Kontinuum
+\citep{Ardern2016}. Die zeitliche Speicherung und Nachvollziehbarkeit
+von Statusänderungen wird in Abschnitt~\ref{sec:beziehungstypen}
+behandelt.
+
+Bewusst nicht modelliert wurde ein \textit{Wellness-Verlauf}:
+Wellness-Einträge bilden zwar eine Zeitreihe, sind jedoch nicht in
+Phasen oder Übergängen organisiert und benötigen daher keinen eigenen
+Verlaufsträger. Die in Abschnitt~\ref{sec:anf_wellness} formulierten
+Anforderungen B.5.1 (strukturierte Erfassung subjektiver Selbstauskünfte)
+und B.5.2 (psychologische Bereitschaft als Eingabe in
+Freigabeentscheidungen) werden stattdessen über die Trägerbeziehung
+zwischen Work~Item und Wellness-Eintrag realisiert: Jede tägliche
+Selbstauskunft ist ein eigenes Work~Item am Spieler, und ihre Werte
+fließen über die in Abschnitt~\ref{sec:beziehungstypen} eingeführte
+Statusableitung in Freigabeentscheidungen ein. Eine eigene
+Verlaufs-Entität würde diese strukturelle Einbindung doppeln,
+ohne zusätzlichen Informationsgehalt zu liefern.
+
+\newpage
+
+
+\section{Kernobjekte des Modells}
+\label{sec:kernobjekte}
+
+Die nachfolgende Tabelle stellt die Kernobjekte des Modells nach den
+in Abschnitt~\ref{sec:drei_schichten} eingeführten Schichten geordnet
+dar. Für jedes Objekt sind seine Funktion im Modell, seine Beziehungen
+zu anderen Objekten sowie seine typischen fachlichen Merkmale
+aufgeführt.
+
+\renewcommand{\arraystretch}{1.15}
+
+\begin{longtable}{%
+  >{\raggedright\arraybackslash}p{2.6cm}
+  >{\raggedright\arraybackslash}p{3.2cm}
+  >{\raggedright\arraybackslash}p{3.6cm}
+  >{\raggedright\arraybackslash}p{4.0cm}
+}
+\caption{Kernobjekte des konzeptionellen Modells, gegliedert nach Strukturschicht, Inhaltsschicht und Prozessschicht}
+\label{tab:kernobjekte_modell} \\
+\toprule
+\textbf{Objekt} & \textbf{Funktion im Modell} & \textbf{Beziehung im Modell} & \textbf{Typische fachliche Merkmale} \\
+\midrule
+\endfirsthead
+
+\multicolumn{4}{l}{\tablename\ \thetable\ (Fortsetzung)} \\
+\toprule
+\textbf{Objekt} & \textbf{Funktion im Modell} & \textbf{Beziehung im Modell} & \textbf{Typische fachliche Merkmale} \\
+\midrule
+\endhead
+
+\bottomrule
+\endfoot
+
+\bottomrule
+\endlastfoot
+
+\multicolumn{4}{l}{\textit{Strukturschicht}} \\
+\midrule
+
+Spieler
+& Bezugspunkt aller medizinischen Information
+& trägt fall\-übergreifende Einträge wie Impfungen oder Wellness; Wurzelreferenz aller Anlass-Bäume
+& Identifikation, Stammdaten, Position, Vertragsstatus \\
+
+Rolle / Akteur
+& fachlicher Urheber oder Verantwortlicher eines Eintrags
+& erstellt Work Items oder bekommt sie zugewiesen; bestimmt Zugriffsrechte und Sichtbarkeit
+& Rollenbezeichnung, fachliche Zuständigkeit, Berechtigungsstufe \\
+
+Work Item
+& Trägerobjekt eines Erfassungsereignisses mit einem oder mehreren Einträgen
+& trägt ein oder mehrere Inhaltsobjekte; kann ein Eltern-Work-Item benennen und damit Bäume bilden
+& Erfassungszeitpunkt, erfassende und verantwortliche Rolle, Eltern-Referenz, Status \\
+
+\midrule
+\multicolumn{4}{l}{\textit{Inhaltsschicht}} \\
+\midrule
+
+Diagnose
+& fachliche Einordnung eines Gesundheitsproblems
+& wird durch ein Work Item getragen, das im Anlass-Baum eingehängt ist
+& Bezeichnung, Klassifikation (ICD, SNOMED), Sicherheit, dokumentierende Stelle \\
+
+Befund
+& Beschreibung eines erhobenen oder beobachteten Zustands
+& wird durch ein Work Item getragen, das im Anlass-Baum eingehängt ist
+& Beobachtung, Lokalisation, Ausprägung, Quelle (klinisch / Selbstauskunft), Notiz \\
+
+Maßnahme
+& therapeutische oder rehabilitative Intervention
+& wird durch ein Work Item getragen, das unter Anlass oder Phase eingehängt ist
+& Art, Kategorie, Zeitpunkt, durchführende Rolle, Notiz \\
+
+Messung / Test
+& strukturierte Abbildung quantifizierbarer Beobachtungen
+& wird durch ein Work Item getragen, das unter Anlass, Phase oder Freigabe eingehängt sein kann
+& Testname (z.\,B. LOINC), Messzeitpunkt, Wert, Einheit, Referenzbereich \\
+
+Medikation
+& arzneimittel-bezogene Behandlung
+& wird durch ein Work Item getragen, das im Anlass-Baum eingehängt ist
+& Wirkstoff (ATC), Präparat, Dosis, Beginn, Ende \\
+
+Impfung
+& dokumentierte präventive Maßnahme
+& wird durch ein Work Item getragen, das ohne Anlass-Bezug direkt am Spieler hängt
+& Impfstoff, Datum, Dosisnummer \\
+
+Wellness-Eintrag
+& tägliche Selbstauskunft des Spielers
+& wird durch ein Work Item getragen, das ohne Anlass-Bezug direkt am Spieler hängt; kann in Freigabeentscheidungen einfließen
+& Schlaf, Müdigkeit, Muskelschmerz, psychische Belastung, Erfassungsdatum \\
+
+\midrule
+\multicolumn{4}{l}{\textit{Prozessschicht}} \\
+\midrule
+
+Gesund\-heits\-problem
+& medizinischer Anlassfall weiterer Dokumentation
+& bildet die Wurzel des Anlass-Baums; alle nachfolgenden Einträge hängen darunter
+& Typ, Beginn, Ende, Lokalisation, Mechanismus, Schwere, Status \\
+
+RTP-Verlauf
+& Trägerobjekt des kriterienbasierten Rückkehrprozesses
+& hängt als Kind unter dem Anlass; trägt Phasen-Work-Items als Kinder
+& aktuelle Phase, Phasenhistorie, Eintrittsdatum, Kriterienstatus \\
+
+Frei\-gabe\-ent\-scheidung
+& dokumentierter Zustandsübergang im RTP-Verlauf
+& hängt als Kind unter einer Phase; verweist auf Befunde, Messungen und Wellness-Einträge
+& Freigabetyp, Zeitpunkt, fachliche Grundlage, entscheidende Rolle \\
+
+Teilnahmestatus
+& Abbildung der aktuellen sportlichen Teilhabe
+& abgeleitet aus allen aktiven Anlass-Bäumen des Spielers; Statusänderungen werden zeitlich nachvollziehbar dokumentiert
+& Trainingsteilnahme \citep{Clarsen2013}, Reha-Phase \citep{Ardern2016}, Spielverfügbarkeit, eingeschränkte Beschwerde\-domänen \\
+
+\end{longtable}
+
+
+\section{Beziehungen zwischen den Objekten}
+\label{sec:beziehungen}
+
+Die in Tabelle~\ref{tab:kernobjekte_modell} aufgeführten Objekte
+hängen nicht beliebig zusammen, sondern stehen in einer festen
+Beziehungslogik, die den medizinischen Vereinsworkflow trägt. Das
+Modell verwendet dafür zwei strukturelle Beziehungstypen, aus denen
+sich alle weiteren Verkettungen ableiten, sowie eine berechnete
+Ableitung darüber. Diese Reduktion auf wenige Beziehungstypen ist
+keine Sparmaßnahme, sondern die Voraussetzung dafür, dass das Modell
+unterschiedliche Verlaufsformen abbilden kann, ohne für jede eine
+eigene Entitätsklasse zu benötigen.
+
+
+\subsection{Beziehungstypen}
+\label{sec:beziehungstypen}
+
+Die \textit{Trägerbeziehung} (1:n) verbindet ein Work Item mit einem
+oder mehreren Inhaltsobjekten. Ein Erfassungsereignis kann
+gleichzeitig mehrere zusammengehörige Einträge produzieren, etwa eine
+Untersuchung mit Befund und begleitender Messung oder einen
+Operationsbericht mit Diagnose, Maßnahme und Medikation.
+Inhaltsobjekte gehören dabei zu genau einem Work Item, ein Work Item
+trägt potenziell mehrere. Ein Inhaltsobjekt ohne Work Item kann im
+Modell nicht existieren, weil sonst die Metadaten fehlen, die für die
+in Abschnitt~\ref{sec:anf_interdisziplinaer} geforderte
+rollenbezogene Ausweisbarkeit erforderlich sind.
+
+Die \textit{Hierarchie} (n:1) verbindet Work Items untereinander.
+Jedes Work Item kann ein Eltern-Work-Item benennen und sich damit
+unter ein anderes hängen. Aus diesen Eltern-Kind-Verweisen entstehen
+Bäume, deren Wurzel typischerweise ein Anlass-Work-Item ist, also ein
+Eintrag, der eine Verletzung, Erkrankung oder ein anderes auslösendes
+Ereignis dokumentiert. Alle weiteren Einträge zum selben Fall hängen
+als Kind- oder Enkel-Work-Items unter diese Wurzel. Die Position im
+Baum entscheidet damit, zu welchem Fall ein Eintrag gehört.
+
+Die \textit{Statusableitung} ist keine fest gespeicherte Verknüpfung,
+sondern eine Funktion über alle aktiven Anlass-Bäume eines Spielers.
+Das Ergebnis dieser Ableitung wird mit Zeitstempel als Statusobjekt
+gespeichert. Erst dadurch entsteht eine zeitlich nachvollziehbare
+Statushistorie, wie sie in Abschnitt~\ref{sec:anf_teilnahmestatus}
+gefordert wird.
+
+\subsection{Hierarchie als Bauprinzip}
+\label{sec:hierarchie}
+
+Die Eltern-Kind-Beziehung zwischen Work Items ist das tragende
+Konstruktionsprinzip des Modells. Sie macht aus dem Work Item einen
+Baustein, mit dem sich beliebige Verlaufs- und Phasenstrukturen
+aufbauen lassen, ohne dass für jede Variante eine eigene
+Entitätsklasse benötigt wird.
+
+Konkret: Ein Anlass wird als Work Item dokumentiert, dessen
+Inhaltsobjekt das auslösende Ereignis fachlich beschreibt. Dieses
+Anlass-Work-Item bildet die Wurzel des Falls. Alle weiteren Einträge
+zum Fall hängen als Kind- oder Enkel-Work-Items unter die Wurzel: ein
+Befund-Work-Item als Kind, ein Behandlungs-Work-Item ebenfalls, ein
+RTP-Verlauf-Work-Item als Kind und seinerseits Träger weiterer
+Einträge, eine Phasen-Freigabe als Enkel.
+
+Die in Abschnitt~\ref{sec:prozessschicht} eingeführten Verlaufsobjekte
+werden auf diese Weise im Datenmodell realisiert. Das Gesundheits\-problem
+entspricht dem Anlass-Work-Item, der RTP-Verlauf einem Work-Item, das
+als Kind dieses Anlasses eingehängt wird, und die Freigabe\-entscheidung
+einem Work-Item, das einer RTP-Phase als Kind zugeordnet ist. Eine
+neue Verlaufsform, etwa eine perioperative Phase oder ein
+Aufbauprogramm nach mentaler Pause, kann ohne Änderung am Datenmodell
+ergänzt werden, weil sie auf demselben Mechanismus aufsetzt. Die
+fachliche Differenzierung läuft über Inhaltsobjekt-Typ und
+Baumposition, nicht über zusätzliche Entitätsklassen.
+
+Der Preis dieser Einheitlichkeit ist eine Verlagerung der semantischen
+Last. Was ein Work Item im Fall bedeutet, ergibt sich aus seinem
+Inhaltsobjekt-Typ und seiner Position im Baum, nicht aus seiner
+Entitätsklasse. Auswertungen müssen den Baum lesen, um die Bedeutung
+zu erkennen. Das ist ein bewusster Tausch: Die Komplexität wandert
+vom Datenmodell in die Auswertungslogik, wo sie sich besser
+konzentrieren lässt als in einer mit jedem Anwendungsfall wachsenden
+Entitätshierarchie.
+
+
+\subsection{Lebenszyklus eines Falls}
+\label{sec:lebenszyklus}
+
+Die Beziehungen im Modell sind nicht von Anfang an alle aktiv, sondern
+entstehen schrittweise im Verlauf eines Falls.
+Tabelle~\ref{tab:fall_hamstring} skizziert das am Beispiel eines
+Hamstring-Strains, einer im Profifußball besonders häufig
+auftretenden Verletzung. In der UEFA Elite Club Injury Study über
+21~Spielzeiten machen Hamstring-Verletzungen rund 19~\% aller
+dokumentierten Verletzungen aus, mit einer Zunahme von 12~\% in der
+Saison 2001/02 auf 24~\% in der Saison 2021/22 \citep{Ekstrand2023};
+diese kontinuierliche Zunahme wurde bereits in mittleren Studienzeiträumen
+beobachtet \citep{Ekstrand2016}.
+Etwa ein Drittel dieser Verletzungen rezidiviert innerhalb des ersten
+Jahres nach Rückkehr zum Sport \citep{Heiderscheit2010}, sodass sich
+an ihnen sowohl der Normalfall als auch die typischen Sonderfälle des
+Modells gut darstellen lassen.
+
+Der in Tabelle~\ref{tab:fall_hamstring} dargestellte Verlauf ist
+illustrativ und an klinisch übliche Phasenmuster eines
+kriterienbasierten Reha-Prozesses \citep{Heiderscheit2010} angelehnt.
+Die konkreten Reha-Dauern variieren in der Praxis erheblich; eine
+Auswertung der UEFA Elite Club Injury Study weist 42~\% aller
+Verletzungen als mild (Median bis 7~Tage) und 56~\% als moderat
+(Median 7 bis 28~Tage) aus, mit signifikant längerer Abwesenheit
+nach Rezidiven gegenüber Erstereignissen \citep{Ekstrand2019}. Die
+Tagangaben dienen damit der strukturellen Veranschaulichung der
+Beziehungslogik, nicht der Vorhersage einer Reha-Dauer.
+\begin{table}[H]
+\centering
+\caption[Verkürzter Beispielfall eines Hamstring-Strains, abgebildet im Modell]{Verkürzter Beispielfall eines Hamstring-Strains, abgebildet im Modell. Illustrativ konstruierter Verlauf in Anlehnung an klinisch typische Phasenmuster nach \citep{Heiderscheit2010}; die Tagangaben sind nicht aus einer empirischen Falldokumentation übernommen.}
+\label{tab:fall_hamstring}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{p{0.7cm} p{4.4cm} p{2.7cm} p{2.5cm} p{1.3cm}}
+\toprule
+\textbf{Tag} & \textbf{Eintrag (Inhaltsobjekt)} & \textbf{Eltern-Work-Item} & \textbf{Trainings\-teilnahme} & \textbf{Reha-Phase} \\
+\midrule
+0 & Hamstring-Strain (Anlass) & Spieler & keine & vor RTP \\
+0 & Klinischer Befund & Anlass & keine & vor RTP \\
+1 & MRT-Messung (Grad~II) & Anlass & keine & vor RTP \\
+3 & RTP-Verlauf eröffnet, Phase~I & Anlass & keine & RTP \\
+4 & Mobilisations-Maßnahme & RTP-Verlauf (Default) & keine & RTP \\
+7 & Phasenwechsel I$\to$II, Freigabe & RTP-Verlauf & reduziert & RTP \\
+12 & Phasenwechsel II$\to$III, Freigabe & RTP-Verlauf & reduziert & RTS \\
+14 & Erste Lauf-Progression & RTP-Verlauf & reduziert & RTS \\
+16 & Befund Sprintschmerz (Override) & Anlass & reduziert & RTS \\
+22 & Phasenwechsel II$\to$III erneut, Freigabe & RTP-Verlauf & reduziert & RTS \\
+28 & Sprinttraining mit Restbeschwerden & RTP-Verlauf & mit Beschwerden & RTS \\
+32 & Phasenwechsel III$\to$IV, Freigabe & RTP-Verlauf & mit Beschwerden & RTS \\
+40 & Phasenwechsel IV$\to$V, Freigabe & RTP-Verlauf & voll & RTS \\
+42 & RTP-Verlauf abgeschlossen, Anlass geschlossen & --- & voll & RTS \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+Drei Beobachtungen sind für die Modellprüfung instruktiv. Der
+Übergang an Tag~4 zeigt die automatische Verschiebung des
+Bezugspunkts: Mit Eröffnung des RTP-Verlaufs hängt sich die erste
+Reha-Maßnahme nicht mehr direkt am Anlass ein, sondern am
+RTP-Verlauf. Die erfassende Person muss dafür keine bewusste
+Entscheidung treffen; eine Defaultregel ordnet neu erfasste Work
+Items dem im Anlass-Baum am tiefsten liegenden aktiven Phasen-Work-Item
+zu.
+
+Der Eintrag an Tag~16 zeigt den Override-Mechanismus. Obwohl der
+RTP-Verlauf in Phase~III aktiv ist, wird der Befund explizit als Kind
+des Anlasses eingehängt, weil die akute Verschlechterung fachlich
+nicht in die laufende Reha-Phase gehört. Im Baum stehen Reha-Phase
+und Komplikation damit als Geschwister, was getrennte Auswertungen
+erlaubt. Anschließend wird die Phase formal von III auf II
+zurückgesetzt; die Reha-Phase-Achse regrediert entsprechend von RTS
+auf RTP.
+
+Der Eintrag an Tag~28 zeigt den Nutzen der mehrachsigen
+Statusbeschreibung. Die Trainingsteilnahme erreicht hier die Stufe
+\textit{volle Teilnahme mit Beschwerden} \citep{Clarsen2013}, während
+die Reha-Phase weiterhin auf RTS steht. Der Spieler trainiert also
+voll mit der Mannschaft, hat bei spezifischer Sprintbelastung aber
+noch Restbeschwerden. Eine eindimensionale Statusangabe würde diese
+Differenzierung verlieren.
+
+
+\subsection{Parallele Anlässe und abgeleiteter Status}
+\label{sec:parallele_anlaesse}
+
+In der Vereinspraxis hat ein Spieler nicht zwingend nur ein einziges
+aktives Gesundheitsproblem. Eine chronische Knieproblematik kann
+parallel zu einer akuten Adduktorenverletzung bestehen, ein bereits
+abgeschlossener Anlass-Baum kann durch ein neues Ereignis wieder
+relevant werden. Ein Rezidiv des im vorigen Abschnitt gezeigten
+Hamstring-Falls würde im Modell als zweiter RTP-Verlauf-Subbaum am
+bestehenden, wieder eröffneten Anlass abgebildet; eine zusätzliche
+Adduktorenzerrung während der laufenden Hamstring-Reha eröffnet einen
+zweiten, parallelen Anlass-Baum.
+
+Pro Status wird über alle aktiven Bäume der jeweils restriktivste
+Wert übernommen: bei der Trainingsteilnahme \citep{Clarsen2013} die
+niedrigste der vier Stufen, bei der Reha-Phase \citep{Ardern2016} die
+früheste erreichte Position im RTS-Kontinuum, bei den
+Beschwerdedomänen die Mengenvereinigung der eingeschränkten
+Bewegungsmuster. Die Spielverfügbarkeit ergibt sich binär aus der
+Frage, ob mindestens ein aktiver Baum sie ausschließt.
+
+Eine Verdichtung dieses Status zu einer einzigen Größe wird im Modell
+bewusst unterlassen, weil sie in der Vereinspraxis Information
+vernichten würde.
+Ein Spieler kann mit einem Hamstring-Verlauf in RTS
+und einem akuten Adduktor in vor RTP gleichzeitig lauffähig und nicht
+sprintfähig sein; die Achsen halten diese Differenzierung sichtbar.
+Für die externe Kommunikation an Trainerstab und Vereinsführung kann
+eine kondensierte Anzeige abgeleitet werden, die den restriktivsten
+Achsenwert hervorhebt; die zugrundeliegende Datenstruktur bleibt
+davon unberührt.

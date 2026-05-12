@@ -1,0 +1,230 @@
+% =====================================================================
+% Kapitel: Evaluation
+%
+% Position: nach Kap. 8 (Ergebnis), vor Kap. (Diskussion und Ausblick).
+% Strukturiert nach der dreistufigen Evaluations-Strategie aus
+% Abschnitt~\ref{sec:methodik:evaluation}: Anforderungs-Walkthrough,
+% illustrative Demonstration, prototypischer Lackmustest.
+% =====================================================================
+
+\chapter{Evaluation}
+\label{chap:evaluation}
+
+Das in Kapitel~\ref{ch:ergebnis} konstruierte Artefakt wird in diesem
+Kapitel gegen die in Kapitel~\ref{chap:anforderungen} formulierten
+Anforderungen sowie gegen die im Methodikkapitel
+(Abschnitt~\ref{sec:methodik:evaluation}) festgelegte mehrstufige
+Evaluations-Strategie geprüft. Drei Bestandteile tragen die Bewertung:
+ein Anforderungs-Walkthrough an Modell und Architektur, eine
+illustrative Demonstration am Hamstring-Verlauf sowie der
+prototypische Lackmustest, in dem das Modell in lauffähige
+Mockups und ein ausführbares Schema überführt wurde. Die Anordnung
+folgt der Empfehlung von \citep{Venable2016}, eine Evaluation auf
+Reifegrad und Setting eines Artefakts zuzuschneiden, statt eine
+einheitliche Methode anzustreben.
+
+
+\section{Anforderungs-Walkthrough}
+\label{sec:eval-walkthrough}
+
+Den Kern der Evaluation bildet der Anforderungs-Walkthrough,
+methodisch eingeordnet als \emph{Informed Argument} im Sinne von
+\citep{Hevner2004, Venable2016} und im FEDS-Framework als
+künstlich-summatives Verfahren mit Fokus auf
+Konstruktions-Vollständigkeit. Geprüft werden die 31 Anforderungen
+aus Tabelle~\ref{tab:anf_uebersicht}, aufgeteilt in acht allgemeine
+EHR-Kernfunktionen (A.1--A.8), neunzehn fußballspezifische
+Funktionsanforderungen (B.1.1--B.7.2) und vier Anforderungen aus dem
+rechtlichen Rahmen (C.1.1--C.3.2).
+
+Die Coverage-Matrix in Tabelle~\ref{tab:coverage-matrix} ordnet jeder
+Anforderung den primären Realisierungslokus innerhalb des Artefakts
+zu: die fünf medizinischen Module (M\,1 bis M\,5), das Ruleset (RS),
+die Architektur (Arch) sowie die Standardisierungs-Strategie (Std).
+Ergänzend wird pro Anforderung ein Status vergeben: \emph{V} für
+vollständig im Artefakt realisiert, \emph{A} für architektonisch
+verankert, \emph{E} für eine im Konstruktionsprozess abgeleitete
+Schema-Erweiterung sowie \emph{O} für bewusst offene oder außerhalb
+des Modellkerns liegende Punkte. Die Gesamtverteilung der Status ist
+in Tabelle~\ref{tab:eval-status-summary} zusammengefasst.
+
+\begin{table}[ht]
+\centering
+\caption{Statusverteilung des Anforderungs-Walkthroughs über alle
+31 Anforderungen.}
+\label{tab:eval-status-summary}
+\begin{tabular}{l c p{8cm}}
+\toprule
+\textbf{Status} & \textbf{Anzahl} & \textbf{Bedeutung} \\
+\midrule
+V & 18 & Vollständig im Artefakt realisiert (Schema und/oder Ruleset). \\
+A & 8 & Architektonisch verankert (Voraussetzungen aus Kap.~\ref{chap:architektur}, Berechtigungs- und Audit-Modell). \\
+E & 3 & Im Konstruktionsprozess als Schema-Erweiterung abgeleitet (B.3.2, B.5.1, B.5.2). \\
+O & 2 & Offen oder bewusst außerhalb des Modellkerns (A.7, C.3.1). \\
+\midrule
+\multicolumn{2}{l}{\textbf{Summe}} & \textbf{31} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Mit 26 von 31 Anforderungen, die entweder vollständig (V) oder
+architektonisch verankert (A) bedient werden, deckt das Artefakt rund
+84\,\% des formulierten Anforderungs-Spektrums ab. Die drei
+E-markierten Anforderungen (B.3.2 zur Phasenübergangs-Dokumentation,
+B.5.1 zur strukturierten Selbstauskunft und B.5.2 zur psychologischen
+Bereitschaft) sind methodisch besonders aufschlussreich: Sie waren in
+der ursprünglichen Anforderungserhebung als generisches Merkmal
+formuliert, wurden aber im Konstruktionsprozess in eine konkrete
+Schema-Form überführt. Das entspricht dem in Kapitel~\ref{chap:methodik}
+beschriebenen \emph{Design Cycle} nach \citep{Hevner2007}, in dem
+Anforderungen und Artefakt sich wechselseitig schärfen.
+
+Zwei Anforderungen bleiben mit Status \emph{O}. C.3.1 zur
+strukturellen Abbildung dokumentierter Einwilligungen ist im
+Architektur-Kapitel als Adapter angekündigt, aber im Modellkern selbst
+nicht ausmodelliert. Eine Einwilligungs-Entität mit Bezug zu
+Spielerprofil, Zweck, Zeitraum und Widerrufmöglichkeit ist
+implementierungstechnisch greifbar und wird in der Diskussion
+(Kapitel~\ref{chap:diskussion}) als unmittelbare Erweiterungsrichtung
+aufgegriffen. A.7 zu administrativen Prozessen ist bewusst außerhalb
+des Modellkerns gehalten, weil Vertrags-, Transfer- und
+Lohnverwaltung außerhalb des medizinischen Vereinsworkflows liegen,
+den diese Arbeit adressiert. Die Abgrenzung ist explizit und nicht
+durch fehlende Modellierungstiefe begründet.
+
+Die Coverage-Matrix selbst verbleibt in Kapitel~\ref{ch:ergebnis}
+(Abschnitt~\ref{sec:ergebnis-coverage}), weil sie inhaltlich Teil der
+Ergebnis-Beschreibung ist. Die methodische Reflexion ihrer Werte
+liegt hier.
+
+
+\section{Illustrative Demonstration: Hamstring-Verlauf}
+\label{sec:eval-illustrative}
+
+Den zweiten Bestandteil bildet die illustrative Demonstration am
+Hamstring-Verlauf in Tabelle~\ref{tab:fall_hamstring}. Methodisch ist
+sie als \emph{Illustrative Scenario} nach \citep{Peffers2012}
+einzuordnen und im FEDS-Framework dem Quadranten \emph{Human Risk and
+Effectiveness} zugeordnet, mit Fokus auf der inhaltlichen
+Tragfähigkeit des Modells für den medizinischen Vereinsworkflow.
+
+Der dokumentierte Verlauf erstreckt sich über 42 Tage und enthält die
+für eine Hamstring-Reha typischen Stationen: initialer Anlassbefund
+und MRT-Diagnostik, Eröffnung des RTP-Verlaufs, fünf Phasenübergänge
+mit dazwischenliegender Mobilisations- und Lauf-Progression, einen
+Override-Eintrag bei akuter Verschlechterung an Tag~16 und den
+Abschluss an Tag~42. Drei Beobachtungen sind für die Modellprüfung
+instruktiv und wurden in Abschnitt~\ref{sec:lebenszyklus} bereits
+diskutiert: die automatische Verschiebung des Bezugspunkts beim
+Übergang von Anlass zu RTP-Verlauf, der Override-Mechanismus bei
+akuter Verschlechterung sowie die mehrachsige Statusbeschreibung
+gegen Ende des Verlaufs.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{Images/Fallbeispiel_prozess.png}
+\caption[Illustrativer Hamstring-Verlauf im Modell]{Illustrativer
+Hamstring-Verlauf im Modell. Die Darstellung zeigt die Abfolge der
+Work-Items, die zugehörigen Inhaltsobjekte (Anlass, Befund, Messung,
+Phasenfreigabe) sowie die Eltern-Kind-Beziehungen entlang der
+42~Tage des in Tabelle~\ref{tab:fall_hamstring} dokumentierten
+Verlaufs. Eigene Darstellung.}
+\label{fig:eval-hamstring-verlauf}
+\end{figure}
+
+Aus der Demonstration ergeben sich drei Befunde zur Tragfähigkeit
+des Modells. Erstens hat sich die Eltern-Kind-Hierarchie der
+Work-Items als ausreichend erwiesen, um sowohl den linearen
+Phasenverlauf als auch den Override-Fall ohne Strukturbruch
+abzubilden. Eine zusätzliche Komplikations-Entität war nicht
+notwendig; die Komplikation hängt als Geschwister des Phasen-Work-Items
+unter dem Anlass und bleibt damit getrennt auswertbar. Zweitens hat
+die mehrachsige Statusbeschreibung (Trainingsteilnahme, Reha-Phase,
+Spielverfügbarkeit, eingeschränkte Beschwerdedomänen) die in
+Anforderung B.2.2 geforderte Differenzierung tatsächlich erlaubt: An
+Tag~28 sind drei Achsen unterschiedlich besetzt, und kein
+eindimensionaler Statusbegriff hätte diese Konstellation
+abgebildet. Drittens hat die Trennung von Schema und Ruleset (siehe
+Abschnitt~\ref{sec:schema-trennung}) gehalten: Die Tagangaben der
+Phasenübergänge sind im Verlauf nicht hartcodiert, sondern ergeben
+sich aus den hinterlegten Übergangskriterien des Rulesets; ein
+veränderter Wissensstand hätte den Verlauf modifiziert, ohne dass
+das Schema geändert werden müsste.
+
+Eine Grenze der Demonstration ist ihre Konstruktion. Der Verlauf ist
+in Anlehnung an klinisch typische Phasenmuster nach
+\citep{Heiderscheit2010} aufgebaut, aber nicht aus einer empirischen
+Falldokumentation übernommen. Die Demonstration zeigt damit
+strukturelle Tragfähigkeit, nicht Verlaufsstatistik. Diese
+Beschränkung ist methodisch in DSR ausdrücklich zulässig
+\citep{Hevner2004, Venable2016}, ihre Folgen für die
+Generalisierbarkeit werden in Kapitel~\ref{chap:diskussion}
+aufgegriffen.
+
+
+\section{Prototypischer Lackmustest}
+\label{sec:eval-prototype}
+
+Den dritten Bestandteil bildet der prototypische Lackmustest. Die in
+Abschnitt~\ref{sec:ergebnis-prototyp} dokumentierten Mockups setzen das
+Modell in vier funktionalen Sichten um: ein Dashboard mit
+Squad-Status und Aufgaben-Kanban, ein Spielerdetail mit
+Verlauf-Timeline, das Anlegen einer Verletzung mit automatischer
+RTP-Vorschau aus dem Ruleset sowie eine Detailansicht der aktiven
+RTP-Phase mit Belegen und Audit-Trail. Im FEDS-Framework
+\citep{Venable2016} ist der Lackmustest dem Quadranten
+\emph{Technical Risk and Efficacy} zugeordnet: ein künstliches,
+summatives Verfahren mit Fokus auf der inneren Tragfähigkeit des
+Artefakts.
+
+Der Prototyp prüft drei Aussagen des Modells. Erstens, dass die
+Eltern-Kind-Hierarchie der Work-Items in einer relationalen Datenbank
+mit \texttt{parent\_work\_item\_id}-Selbstreferenz tatsächlich
+betreibbar ist und sich in einer Benutzeroberfläche als Timeline
+abbilden lässt. Zweitens, dass die deklarativ in YAML hinterlegten
+Ruleset-Regeln (Beispiel siehe Listing~\ref{lst:beispielregel}) ohne
+strukturellen Bruch in der Anwendung wirken können --- konkret: eine
+in einer Verletzungserfassung erfasste ICD-11-Codierung löst eine
+RTP-Phasen-Vorschau aus dem Ruleset aus, ohne dass dafür Schema-Änderungen
+nötig sind. Drittens, dass die mehrachsige Statusbeschreibung in einer
+Benutzeroberfläche kommunizierbar ist und nicht zu einer eindimensionalen
+Status-Anzeige kollabiert.
+
+Der Prototyp ist kein Produktivsystem. Er dient als technischer
+Prüfstein, ob das Modell in lauffähige Software überführt werden
+kann, ohne dass tragende Konstruktionsentscheidungen aufgegeben
+werden müssen. Die in Abschnitt~\ref{sec:architektur_offen}
+gelisteten offenen Punkte (Caching der abgeleiteten Statuswerte,
+Versionierung der JSON-Felder, Offline-Erfassung, feinkörnige
+Berechtigungs-Regeln) bleiben außerhalb seines Umfangs.
+
+
+\section{Zwischenfazit der Evaluation}
+\label{sec:eval-fazit}
+
+Die dreistufige Evaluation deckt die in Abschnitt~\ref{sec:methodik:evaluation}
+festgelegte Strategie ab. Der Anforderungs-Walkthrough zeigt eine
+hohe Anforderungs-Abdeckung mit 26 von 31 Anforderungen vollständig
+oder architektonisch realisiert sowie drei im Konstruktionsprozess
+abgeleiteten Schema-Erweiterungen. Die illustrative Demonstration
+belegt die strukturelle Tragfähigkeit des Modells an einem im
+Profifußball besonders häufigen Verletzungsverlauf. Der prototypische
+Lackmustest zeigt die Übersetzbarkeit des Modells in lauffähige
+Software.
+
+Methodisch entspricht die Kombination einer künstlichen,
+in Teilen formativen und in Teilen summativen Evaluation, mit Fokus
+auf Konstruktions-Vollständigkeit (Walkthrough), inhaltlicher
+Tragfähigkeit (Demonstration) und technischer Übersetzbarkeit
+(Lackmustest). Eine naturalistische Evaluation im laufenden
+Vereinsbetrieb war nicht Teil des Untersuchungsdesigns und ist
+methodisch nicht erforderlich, um die in
+Kapitel~\ref{chap:methodik} formulierte Beitragstyp-Verortung im
+Quadranten \emph{Exaptation} nach \citep{Gregor2013} zu stützen. Eine
+naturalistische Folgeevaluation ist Gegenstand der Anschlussarbeiten
+in Kapitel~\ref{chap:diskussion}.
+
+Die im Walkthrough offen verbliebene Anforderung C.3.1 zur
+Einwilligungs-Abbildung sowie die methodischen und inhaltlichen
+Grenzen der Konstruktion werden im folgenden Diskussionskapitel
+ausgeführt.

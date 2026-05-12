@@ -1,0 +1,263 @@
+\chapter{Diskussion und Ausblick}
+\label{chap:diskussion}
+
+\section{Diskussion}
+\label{sec:diskussion}
+
+Im Bau des Modells zeigt sich, dass die Sportmedizin keinen gemeinsamen
+Bezug hat, an dem sich Daten, Regeln und Empfehlungen ausrichten
+würden. In der Klinik existieren mit HL7 FHIR, SNOMED CT oder mCODE
+solche Standards. Im Sport fehlt ein vergleichbares Gegenstück. Die
+einzelnen Bausteine, Tests, Belastungsmetriken, psychometrische
+Instrumente, Surveillance-Konsense, sind ausgearbeitet, aber nicht
+aufeinander bezogen. Die beiden Hauptantworten dieser Arbeit, die
+dreischichtige Regelarchitektur und die mehrachsige Verfügbarkeit, sind
+ein Versuch, diese Klammer zu legen. Wie tragfähig dieser Versuch ist,
+lässt sich aus dem Bau allein nicht beantworten. Die folgenden Punkte
+sind Stellen, an denen die Konstruktion offen bleibt oder an denen sie
+auf einen Aufwand zeigt, den sie selbst nicht leisten kann.
+
+Der erste und unangenehmste Punkt betrifft den regulatorischen Status.
+Sobald ein Programm Empfehlungen zur Belastungsfreigabe oder zur
+Verfügbarkeit eines Spielers gibt und damit klinische Entscheidungen
+beeinflusst, kommt es in den potenziellen Anwendungsbereich der
+EU-Medizinprodukteverordnung. Ob ein solches System als Medical Device
+einzustufen wäre und welche Konformitätsanforderungen daraus folgten,
+ist in dieser Arbeit nicht beantwortet. Im Modell trifft die
+Letztentscheidung zwar ein Mensch, der MDR-Status hängt aber nicht
+allein an dieser Konstruktion. Ohne juristische Klärung bleibt offen,
+ob das System in der hier beschriebenen Form überhaupt eingesetzt
+werden dürfte.
+
+Eng damit verbunden ist die Frage der Validierung. Klinische
+Entscheidungsunterstützungssysteme werden gegen Outcomes geprüft, im
+Vergleich zu menschlicher Entscheidung oder gegen einen Goldstandard.
+Im RTP-Bereich existiert ein solcher Goldstandard nicht, weil schon
+die Definition eines gelungenen Wiedereinstiegs mehrdeutig ist, also
+Wiedereinstieg ohne Reverletzung, Wiedereinstieg auf Vorleistung oder
+Wiedereinstieg ohne Schmerzpersistenz. Eine Validierung dieses Systems
+müsste zuerst klären, gegen welches Outcome sie sich richtet, und das
+ist eine offene Frage, kein methodisches Detail.
+
+Die im Modell hinterlegten Schwellen zeigen ein weiteres Problem. Ein
+LSI von 70~Prozent stammt aus einer bestimmten Studienlandschaft, mit
+bestimmtem Aufnahmegerät und Belastungsprotokoll. Mehrere jüngere
+Arbeiten heben die Schwelle Richtung 90~Prozent an oder ergänzen sie
+um Sprung- und Krafttests. Ein hartcodierter Wert wäre spätestens nach
+einigen Jahren überholt. Die Schichtung reagiert darauf auf
+struktureller Ebene, weil sie das Auslagern der Schwellen in eine
+pflegbare Schicht erlaubt. Wer die Werte tatsächlich aktualisiert und
+nach welchen Kriterien, bleibt offen. Einen etablierten
+Aktualisierungsprozess wie bei den Leitlinien der AWMF gibt es im
+Sport nicht.
+
+Auf der Datenmodellseite sind Entscheidungen getroffen, deren Folgen
+im laufenden Betrieb spürbar wären. Ein Spieler wird über eine
+eindeutige Identität geführt, die über Saisons und
+Vereinszugehörigkeiten hinweg stabil bleibt. Im Profifußball ist diese
+Annahme heikel. Ein Vereinswechsel bringt arbeitsrechtliche und
+datenschutzrechtliche Fragen mit sich, die im Datenmodell nicht
+durchdacht sind, also wer die Daten mitnimmt, was beim alten Verein
+gelöscht werden muss, was an den neuen Verein übergeht. Auch die
+Beziehungen zwischen Verletzungsepisode, Reha-Phase und Empfehlung
+sind über Fremdschlüssel abgebildet. Das ist in einer relationalen
+Datenbank Standard, lässt aber wenig Spielraum, wenn eine Reha-Phase
+im Verlauf zu einer zweiten, später erkannten Diagnose gehört. Das
+Modell behandelt eine Episode als abgeschlossenen Vorgang, in der
+Praxis sind die Grenzen oft fließend. Welche Lesart eine konkrete
+Implementierung wählt, hat inhaltliche Folgen, die hier nicht
+ausdiskutiert sind.
+
+Hinzu kommt die Frage der Datenqualität, die das Modell voraussetzt,
+aber nicht prüft. Die Regeln greifen erst, wenn Tests durchgeführt,
+Fragebögen ausgefüllt und Belastungswerte erfasst werden. Im
+Vereinsalltag, besonders außerhalb der ersten Mannschaften, ist das
+nicht selbstverständlich. Das System gibt heute keine Hinweise, wenn
+Eingangsdaten unvollständig oder widersprüchlich sind, sondern
+verarbeitet sie zu Empfehlungen, die eine Verlässlichkeit
+suggerieren, die in den Daten nicht steckt. Wie das System mit
+lückenhafter Datenlage umgehen sollte, ist nicht geregelt.
+
+Bleibt die Frage der Entscheidungssouveränität, die nur formal
+beantwortet ist. Im Modell trifft die Letztentscheidung die
+behandelnde Ärztin oder der behandelnde Arzt, Übersteuerungen werden
+dokumentiert. In der Praxis steht diese Entscheidung unter dem Druck
+der Mannschaftsführung, der medialen Aufmerksamkeit und gelegentlich
+des Spielers selbst; jüngere Reviews zur Praxis im professionellen
+Männerfußball heben hervor, wie stark Kommunikationsdynamik,
+Führungsstil und die wachsende Größe medizinischer und
+sportwissenschaftlicher Abteilungen den faktischen
+Entscheidungsweg prägen \citep{Dixon2026, Bolling2025, Malcolm2013}.
+Begleitend bestehen ethische Spannungsfelder zwischen Spielerinteresse,
+Vereinsinteresse und ärztlicher Verantwortung
+\citep{Greenfield2012}. Eine Empfehlung, die auf einem dokumentierten
+Regelwerk fußt, verschiebt das Gleichgewicht dieser Diskussion. Ob das
+zu besseren Entscheidungen führt oder zu einer formalisierten
+Auseinandersetzung mit einem zusätzlichen Akteur am Tisch, lässt sich
+aus dem Modell heraus nicht sagen.
+
+Was nach diesen Einwänden noch trägt, ist begrenzt. Die Schichtung des
+Regelwerks und die Mehrachsigkeit der Verfügbarkeit bleiben als
+Patterns plausibel. Sie sind Antworten auf strukturelle Eigenheiten
+des Feldes, nicht Lösungen einzelner Probleme. Ob sie in der konkreten
+Form, die diese Arbeit vorschlägt, in einem Verein tatsächlich tragen,
+ist eine Frage, die diese Arbeit nicht beantwortet. Sie öffnet sie nur.
+
+\section{Limitationen}
+\label{sec:limitationen}
+
+Mehrere Punkte der Diskussion sind im engeren Sinn Grenzen der Arbeit,
+andere kommen hinzu.
+
+Die offensichtlichste Grenze ist die fehlende empirische Prüfung. Das
+Modell wurde konstruiert, nicht eingesetzt. Alle Aussagen sind aus dem
+Bau abgeleitet, nicht aus Beobachtung.
+
+Anforderungen und Beispielregeln stützen sich auf die Literatur und
+auf öffentliche Konsense, nicht auf Gespräche mit aktiven
+Mannschaftsärzten oder Athletiktrainern. Was im Tagesgeschäft als
+unverzichtbar oder als nebensächlich gilt, lässt sich auf dieser
+Grundlage nicht entscheiden.
+
+Das Modell bildet bestimmte Konstellationen nicht ab. Komplexe
+Schadensmuster mit mehreren parallelen Verletzungen oder chronischen
+Beschwerden werden auf diskrete Episoden reduziert. Spieler, deren
+psychische und körperliche Belastbarkeit auseinanderfallen, werden
+zwar adressiert, aber nicht durchgängig modelliert. Die
+Performance-Komponente, also der Unterschied zwischen verfügbar und
+auf Vorleistung, fällt komplett aus dem Modell heraus, obwohl sie im
+Profibereich oft die eigentlich relevante Frage ist. Eine
+Langzeitperspektive über eine Karriere hinweg, mit akkumulierter
+Belastung und individueller Veranlagung, fehlt ebenfalls.
+
+Die psychometrische Achse bleibt hinter der körperlichen zurück.
+Instrumente wie ACL-RSI oder TSK-11 sind als Datenfelder vorgesehen,
+eine durchgearbeitete Logik, wie das System mit psychischer
+Nicht-Bereitschaft bei körperlich gegebenem Status umgehen soll, fehlt.
+
+Im Datenmodell ist der Spieler vor allem Quelle von Beobachtungen und
+Adressat von Empfehlungen. Mitsprache, Eigenwahrnehmung und das Recht
+auf begründeten Widerspruch sind angerissen, nicht ausgebaut. Die
+juristisch relevanten Vorgänge bei einem Vereinswechsel, also
+Datenmitgabe, Löschpflichten, Eigentumsfragen, sind im Datenmodell
+unterspezifiziert.
+
+Die dreischichtige Aufteilung des Regelwerks ist eine konstruktive
+Annahme. Sie hat sich beim Modellieren bewährt, ist aber nicht aus dem
+Feld erhoben. Ob Praktiker Wissen tatsächlich nach Verlässlichkeit der
+Evidenz strukturieren oder ob sie eine andere Logik anlegen würden,
+wäre empirisch zu prüfen.
+
+Auf technischer Ebene bleiben offene Punkte aus der konkreten
+Implementierung unbeantwortet, das Caching abgeleiteter Statuswerte,
+die Versionierung der JSON-Felder, die Offline-Erfassung im
+Trainingsbetrieb. Diese sind in Abschnitt~\ref{sec:architektur_offen}
+als Sache einer konkreten Implementierung markiert und nicht
+Gegenstand dieser Arbeit, sie würden aber im echten Betrieb
+unmittelbar auftreten.
+
+Schließlich ist die Arbeit auf Fußball und überwiegend auf den
+Profibereich zugeschnitten. Die Architektur ließe sich übernehmen, die
+Inhalte wären für andere Sportarten oder den Amateurbereich neu zu
+spezifizieren.
+
+Auf der Anforderungsebene bleibt~C.3.1 zur Abbildung dokumentierter
+Einwilligungen offen. Die übrigen Punkte aus der Coverage-Matrix in
+Abschnitt~\ref{sec:ergebnis-coverage} sind in
+Abschnitt~\ref{sec:architektur_offen} der konkreten Implementierung
+zugeordnet. Die methodischen Grenzen stehen in
+Abschnitt~\ref{sec:methodik:abgrenzung}.
+
+\section{Ausblick}
+\label{sec:ausblick}
+
+Über die in der Diskussion adressierten offenen Punkte hinaus
+zeichnen sich mehrere Forschungsperspektiven ab. Datengetriebene
+Verletzungsvorhersage-Modelle auf Basis von Trainings- und
+GPS-Daten \citep{Rossi2018, Majumdar2022} könnten die im Ruleset
+hinterlegten Frühwarn-Regeln langfristig durch lernende Komponenten
+ergänzen. Ebenfalls offen ist die explizite Verknüpfung des Modells
+mit etablierten Verletzungs-Klassifikationssystemen wie OSICS und
+SMDCS/OSIICS \citep{Finch2012OSICS, Meeuwisse2007SMDCS, Orchard2020SMDCSOSIICS},
+die in dieser Arbeit auf der Codesystem-Ebene über SNOMED~CT und
+ICD-11 abgebildet sind.
+
+Drei Anschlussarbeiten ergeben sich unmittelbar. Die erste ist die
+Erprobung des Systems in einem Verein über mindestens eine Saison.
+Erst sie kann klären, ob das Regelwerk in der Praxis trägt, an welchen
+Stellen es übersteuert wird und welche Anforderungen die
+Vereinsroutine ergänzt oder umstößt. Die zweite ist eine
+regulatorische und juristische Einordnung. Ob das System unter die MDR
+fällt, welche Verantwortlichkeiten Vereinen, Ärzten und einer
+möglichen Pflegeinstanz zugewiesen wären und wie eine
+datenschutzkonforme Datenmitgabe bei Vereinswechseln aussähe, kann
+diese Arbeit nicht leisten. Diese Klärungen müssten eine eigene
+Untersuchung übernehmen. Die dritte ist die Einrichtung einer
+Pflegeinstanz für die validierte Schicht. Ohne sie bleibt der
+Beispielkatalog ein Anschub, kein Fundament.
+
+Über diese drei Punkte hinaus zeichnet sich eine längerfristige
+Perspektive ab. Wenn die Begründungen für Übersteuerungen
+vereinsübergreifend und anonymisiert geführt würden, etwa über eine
+verbandsgetragene Infrastruktur oder ein föderiertes
+Auswertungsformat, ließe sich daraus ein laufender Abgleich zwischen
+Studienwissen und gelebter Praxis aufbauen. Das wäre ein
+Forschungsformat, das in dieser Form bisher nicht existiert. Ob es
+realisierbar ist, hängt weniger an der Technik als an der Bereitschaft
+der Vereine, ihre Daten zu teilen, eine Bereitschaft, die im
+Profifußball heute nicht gegeben ist.
+
+Die systematische Bewertung des Artefakts gegen die in
+Kapitel~\ref{chap:anforderungen} formulierten Anforderungen ist in
+Kapitel~\ref{chap:evaluation} ausgeführt.
+
+
+\section{Fazit}
+\label{sec:fazit}
+
+Die vorliegende Arbeit hat ein konzeptionelles Datenmodell sowie eine
+zugehörige Software-Architektur für ein medizinisches
+Informationssystem im professionellen Fußball entwickelt. Ausgangspunkt
+war die Beobachtung, dass medizinische Information im Vereinskontext
+in unterschiedlichen Systemen entsteht, in interdisziplinären
+Entscheidungsprozessen genutzt wird und durch die etablierten
+epidemiologischen Surveillance-Modelle nur unzureichend
+zusammengeführt wird. Bestehende Bausteine der medizinischen
+Informatik --- das EHR-System-Funktionsmodell, die FHIR-Profilfamilie
+der International Patient Summary, etablierte Codesysteme wie ICD-10,
+ICD-11, ICPC-2, SNOMED~CT, LOINC und ATC --- wurden auf die
+sportmedizinische Domäne übertragen und um die strukturellen
+Eigenheiten des professionellen Fußballs ergänzt.
+
+Das Artefakt besteht aus drei Komponenten: einem konzeptionellen
+Datenmodell mit Drei-Schichten-Architektur, einem Ruleset-Mechanismus
+als deklarative Auswertungsschicht mit dreischichtiger Wissensbasis
+sowie einem prototypischen Mockup-Auszug. Den methodischen Rahmen
+bildet die Design Science Research nach \citep{Hevner2004} und
+\citep{Peffers2007}, der Beitrag liegt im Quadranten
+\emph{Exaptation} nach \citep{Gregor2013}: reife Lösungsbausteine
+werden in eine bislang informatisch wenig erschlossene Domäne
+übertragen und an deren Eigenheiten angepasst.
+
+Die Evaluation in Kapitel~\ref{chap:evaluation} hat eine
+Anforderungs-Abdeckung von 84\,\% bei vollständiger oder
+architektonischer Realisierung gezeigt und das Modell an einem
+typischen Hamstring-Verlauf sowie an prototypischen
+Anwendungssichten geprüft. Drei Anforderungen wurden im
+Konstruktionsprozess als Schema-Erweiterungen abgeleitet, zwei
+bleiben bewusst offen oder außerhalb des Modellkerns. Die
+strukturelle Trennung von Schema und Ruleset hat dabei eine besondere
+methodische Bedeutung: Sie macht das medizinische Wissen, das eine
+RTP-Entscheidung trägt, vom Datenmodell unabhängig und damit
+gemeinsam mit der Studienlage pflegbar.
+
+Die Grenzen der Arbeit liegen in der fehlenden empirischen Erprobung,
+in der bislang ungelösten regulatorischen Einordnung sowie in der
+offenen Frage nach einer institutionellen Trägerschaft der
+validierten Wissensschicht. Diese Punkte sind im Diskussionsteil
+sowie in der Limitations-Section ausführlich aufgegriffen. Sie
+markieren zugleich die Richtungen, in denen das Modell über diese
+Arbeit hinaus weitergetragen werden müsste, um seinen Anspruch ---
+die strukturierte, nachvollziehbare und rechtlich tragfähige
+Dokumentation medizinischer Information im professionellen Fußball
+--- in die produktive Anwendung zu führen.

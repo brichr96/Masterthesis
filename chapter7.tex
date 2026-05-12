@@ -1,0 +1,119 @@
+% =====================================================================
+% Kapitel: Architektur-Voraussetzungen
+% Schliesst die Luecke zwischen Modell und Ergebnis: was muss
+% softwaretechnisch vorhanden sein, damit das Modell umsetzbar ist.
+% =====================================================================
+
+\chapter{Architektur-Voraussetzungen}
+\label{chap:architektur}
+
+Dieses Kapitel beschreibt, was softwaretechnisch vorhanden sein muss, damit das in Kapitel~\ref{chap:modell} entwickelte Modell als Anwendung umgesetzt werden kann. Es ist als Hand-out an eine Implementierung gedacht, nicht als Entwicklungs-Plan. Die konkrete Wahl von Programmiersprache, Framework oder Datenbank-Produkt bleibt offen; das Kapitel grenzt nur die Klasse der Technologien ein, die sich eignen.
+
+\section{Systemkontext}
+\label{sec:systemkontext}
+
+Das System ist eine Anwendung im Vereinsbetrieb, die im Browser und auf mobilen Endgeräten läuft. Mehrere Rollen greifen lesend und schreibend zu: Spieler sowie medizinisches Personal (Ärzte, Physiotherapeuten, Masseure), sportwissenschaftliche Mitarbeiter und Trainerstab. Jede Rolle erfasst und sieht andere Ausschnitte des Datenbestands. Welche Inhalte welche Rolle erfassen oder einsehen darf, regelt ein Berechtigungsmodell (Abschnitt~\ref{sec:berechtigungen}).
+
+Externe Systeme werden über Adapter angebunden: Codedienste für ICD, SNOMED, LOINC und ATC; perspektivisch FHIR-Endpoints für den Austausch mit klinischen Systemen; Drug-Safety-Dienste für die Wechselwirkungs-Prüfung gleichzeitig verabreichter Medikamente.
+
+\section{Datenbank}
+\label{sec:datenhaltung}
+
+Für die Umsetzung wurde eine relationale Datenbank gewählt, weil die Objekte des Modells in festen Beziehungen zueinander stehen und mehrere Schreibvorgänge, etwa bei einer Phasenfreigabe, nur gemeinsam gültig sind.
+
+\begin{itemize}
+  \item \textbf{Tabellen mit Pflichtfeldern.} Eine Diagnose ohne ICD-Code, eine Verletzung ohne Lokalisation oder eine Messung ohne Einheit darf nicht in die Datenbank kommen. Diese Bedingungen werden auf Schema-Ebene erzwungen. Eine Dokument- oder NoSQL-Datenbank scheidet aus, weil sie diese Garantien nicht von sich aus liefert.
+  \item \textbf{Selbstreferentielle Beziehungen.} Der Anlass-Baum verbindet Work Items über eine \texttt{parent\_work\_item\_id}-Spalte mit sich selbst. Diese Möglichkeit ist in jeder relationalen Datenbank vorhanden.
+  \item \textbf{JSON-Datentyp.} Das Feld \texttt{measurement\_sample.definition\_json} und vereinsspezifische Zusatzfelder werden über einen JSON-Datentyp abgebildet, damit nicht für jede Variante eine eigene Spalte oder Tabelle nötig ist.
+\end{itemize}
+
+\paragraph{Empfehlung.}
+PostgreSQL erfüllt alle drei Voraussetzungen, ist kostenfrei einsetzbar und in der Vereins-Größenordnung problemlos betreibbar. MariaDB, MySQL ab Version~8 und SQL~Server sind ebenfalls möglich.
+
+\section{Web-Backend}
+\label{sec:schnittstellen}
+
+Clients greifen über HTTP auf das System zu. REST und GraphQL sind beide geeignet; die Wahl ist nicht durch das Modell vorgegeben. Die Endpoints folgen den Inhaltstypen, also \texttt{POST /findings}, \texttt{POST /measurements} oder \texttt{POST /diagnoses}, nicht den Verlaufsobjekten. Der Anlass-Baum eines Spielers wird über einen \texttt{tree}-Endpoint abgerufen, der die enthaltenen Inhaltsobjekte gleich mit ausliefert; eine vollständige Falldarstellung liegt damit in einer einzigen Anfrage vor.
+
+\paragraph{Empfehlung.}
+Das Backend kann in jeder modernen Web-Sprache umgesetzt werden: Node.js (Express, NestJS), Python (FastAPI, Django), Java (Spring), Go oder .NET. Wenn Browser und Mobile aus einer einzigen Code-Basis bedient werden sollen, ist ein Cross-Platform-Stack wie Flutter eine pragmatische Wahl.
+
+\section{Berechtigungsmodell}
+\label{sec:berechtigungen}
+
+Das Berechtigungsmodell ergibt sich aus drei Quellen: der DSGVO (Art.~9 zu Gesundheitsdaten als besondere Kategorie), der ärztlichen Verschwiegenheitspflicht nach §~54 ÄrzteG sowie den Anforderungen B.4.2 und C.2.1. Daraus folgt eine Trennung: medizinische Detail-Inhalte (Diagnose mit ICD-Code, Befund, mentale Gesundheit) sind anders zu schützen als aggregierte Zustandsangaben (Spielverfügbarkeit, Trainingsfähigkeit). Der Mannschaftsarzt sieht die Diagnose im Klartext; der Cheftrainer sieht \emph{eingeschränkt verfügbar} ohne klinischen Hintergrund; der Vorstand sieht nur \emph{verfügbar / nicht verfügbar} mit voraussichtlichem Rückkehrdatum.
+
+Tabelle~\ref{tab:berechtigungen} fasst die Berechtigungen pro Rolle und Inhaltsbereich zusammen. Die Inhaltsbereiche entsprechen den Modulen aus Kapitel~\ref{chap:prozesse}: \emph{Klinik} umfasst Diagnose, Befund und mentale Probleme; \emph{Therapie} umfasst Maßnahme, Medikation und Impfung; \emph{Verlauf} umfasst Anlass, RTP-Phase und Freigabeentscheidung; \emph{Wellness} steht für die Selbstauskunft (OSTRC); \emph{Perform.} steht für Messungen, Tests und Trainingslast; \emph{Status} bezeichnet den abgeleiteten, aggregierten Spielerstatus. Die Rollen-Spalte verwendet zur Lesbarkeit Kurzformen: \emph{Sportwiss.} bezeichnet die Sportwissenschaft, \emph{Trainerstab} fasst Cheftrainer und Co-Trainer zusammen, \emph{Vorstand} steht für die Vereinsführung (Vorstand, Sportdirektor), \emph{Spieler} bezieht sich auf den Selbstzugriff auf eigene Daten. Die Symbole bedeuten: \emph{L} Lesezugriff, \emph{E} Erfassen (neue Einträge anlegen), \emph{B} Bearbeiten über Korrektureintrag; ein Strich bedeutet keinen Zugriff. \emph{L*} steht für eine reduzierte Lesesicht ohne klinische Details: angezeigt wird ausschließlich die aggregierte Aussage (z.\,B. \emph{nicht verfügbar bis 09.05.}), nicht aber die zugrundeliegenden Diagnosen.
+ 
+\begin{table}[h]
+\centering
+\caption{Berechtigungs-Matrix als Empfehlung. Rollen aus Abschnitt~\ref{sec:rollenbasiert}, Inhaltsbereiche aus Kapitel~\ref{chap:prozesse}.}
+\label{tab:berechtigungen}
+\setlength{\tabcolsep}{4pt}
+\footnotesize
+\begin{tabular}{l c c c c c c}
+\toprule
+\textbf{Rolle} & \textbf{Klinik} & \textbf{Therapie} & \textbf{Verlauf} & \textbf{Wellness} & \textbf{Perform.} & \textbf{Status} \\
+\midrule
+Mannschaftsarzt    & L\,E\,B & L\,E\,B & L\,E\,B & L     & L       & L  \\
+Physiotherapeut    & L       & L\,E\,B & L\,E\,B & L     & L       & L  \\
+Masseur            & ---     & L\,E    & L       & L     & L       & L  \\
+Athletiktrainer    & ---     & ---     & L       & L     & L\,E\,B & L  \\
+Sportwiss.         & ---     & ---     & L       & L     & L\,E\,B & L  \\
+Trainerstab        & ---     & ---     & ---     & ---   & L*      & L  \\
+Vorstand           & ---     & ---     & ---     & ---   & ---     & L* \\
+Spieler            & L       & L       & L       & L\,E  & L       & L  \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Drei zusätzliche Regeln ergänzen die Matrix:
+
+\begin{itemize}
+  \item \textbf{Korrektur statt Überschreiben.} Wenn ein Eintrag falsch ist, wird er nicht gelöscht oder überschrieben. Der erstellende Akteur (oder eine Rolle mit gleicher oder höherer Berechtigung im selben Inhaltsbereich) schreibt einen Korrektureintrag, der den ursprünglichen Eintrag referenziert. Beide bleiben sichtbar; die Anzeige zeigt standardmäßig den neueren.
+  \item \textbf{Spieler-Selbstzugriff.} Jeder Spieler kann seine eigenen Daten lesen (Auskunftsrecht nach DSGVO Art.~15) und seine täglichen Wellness-Einträge selbst erfassen. Bearbeitungs- oder Schreibrechte auf medizinische Inhalte hat er keine.
+  \item \textbf{Aggregationsregel für nicht-medizinische Rollen.} Trainerstab und Vereinsführung sehen nie eine Diagnose, eine Lokalisation oder einen klinischen Befund. Sie sehen ausschließlich den abgeleiteten Status (verfügbar, eingeschränkt, ausgefallen) mit voraussichtlichem Rückkehrdatum. Welche Rolle wie weit in den Status hineinsehen darf (Phase, Beschwerdedomäne, voraussichtliches Datum), folgt der Anforderung B.7.1 zur adressatengerechten Sicht.
+\end{itemize}
+
+\paragraph{Was offen bleibt.}
+Die Matrix ist eine Empfehlung. Detail-Regeln, die in einer konkreten Implementierung entschieden werden müssen, sind unter anderem: Vertretungsregelungen bei Abwesenheit (wer übernimmt die Bearbeitungsrechte des Mannschaftsarztes im Urlaub?), Zugriff externer Konsiliarärzte (befristete Lese-Berechtigung mit Audit), Zugriff der Sportwissenschaft auf historische klinische Inhalte für Forschungs-Auswertungen (Pseudonymisierung erforderlich), und die genaue Granularität der Aggregations-Regel. Authentifizierungs-Verfahren (Single-Sign-On, klassisches Login, OAuth-basiert) sind ebenfalls Implementierungs-Entscheidungen und nicht durch das Modell vorgegeben.
+
+\section{Audit und Datenschutz}
+\label{sec:audit}
+
+Aus Art.~32 DSGVO folgt: Schreib- und Lesezugriffe sind nachvollziehbar zu protokollieren. Zwei Audit-Spuren sind erforderlich:
+
+\begin{itemize}
+  \item \textbf{Schreib-Audit:} Wer hat wann was eingetragen oder geändert? Diese Information ergibt sich aus dem Work Item: erfassende Rolle, Zeitstempel, Versionsnummer. Eine zusätzliche Logging-Tabelle ist nicht nötig.
+  \item \textbf{Lese-Audit:} Wer hat wann welche sensiblen Daten abgerufen? Jede Abfrage auf Diagnose, Befund, mentales Gesundheitsproblem oder Wellness wird in einer separaten Logging-Tabelle festgehalten.
+\end{itemize}
+
+Wo das Lese-Logging technisch sitzt -- als Filter im Web-Backend, als Funktion in der Datenbank oder als eigener Audit-Service -- ist eine Implementierungs-Entscheidung. Eine darüber hinausgehende operative Beobachtbarkeit (Performance-Metriken, Fehler-Tracing) gehört zur Betriebssicht und wird in dieser Arbeit nicht weiter ausgeführt.
+
+\section{Externe Anschlüsse}
+\label{sec:adapter}
+
+Externe Systeme werden über Adapter angebunden, die eine vom Modellkern definierte Schnittstelle implementieren. Drei Anschlüsse sind vorgesehen:
+
+\begin{itemize}
+  \item \textbf{Codedienste} für ICD-10, ICD-11, SNOMED CT, ICPC-2, LOINC und ATC: Lookup, Übersetzung und Validierung der eingegebenen Codes.
+  \item \textbf{FHIR-Endpoint} für den Austausch mit klinischen Systemen: Mapping auf \texttt{Condition}, \texttt{Observation}, \texttt{Procedure} und \texttt{MedicationStatement}. Im Prototyp konzipiert, nicht implementiert.
+  \item \textbf{Drug-Safety-Dienst} für die Wechselwirkungs-Prüfung gleichzeitig verabreichter Medikamente.
+\end{itemize}
+
+Die Trennung über Adapter erlaubt den Wechsel eines Codedienst-Anbieters oder eine spätere FHIR-Anbindung, ohne dass das Datenmodell geändert werden muss.
+
+\section{Was offen bleibt}
+\label{sec:architektur_offen}
+
+Die folgenden Punkte sind nicht durch das Modell vorgegeben und werden in einer konkreten Implementierung entschieden:
+
+\begin{itemize}
+  \item \textbf{Sprach- und Framework-Wahl} für Backend und Frontend.
+  \item \textbf{Versionierung der JSON-Felder.} Wenn sich die Struktur einer Wellness-Tagesabfrage oder eines vereinsspezifischen Test-Definitions-Schemas ändert, muss der Migrations-Pfad geklärt sein.
+  \item \textbf{Caching der abgeleiteten Status-Größen.} Der Spielerstatus wird aus aktiven Anlass-Bäumen, RTP-Phase und letzten Wellness-Einträgen abgeleitet. Wann diese Ableitung neu berechnet wird, in welcher Form sie zwischengespeichert wird und wie sie bei Datenänderung invalidiert wird, ist eine Implementierungs-Entscheidung.
+  \item \textbf{Offline-Erfassung über mobile Endgeräte.} Wenn ein Physio während einer Auswärtsfahrt ohne Netzempfang Befunde aufnimmt, müssen die Einträge später synchronisiert werden. Die zugehörige Logik (Konfliktauflösung bei zeitgleichen Änderungen, Reihenfolge der Synchronisation) ist eine Implementierungs-Entscheidung.
+\item \textbf{Berechtigungsregeln}, die über eine reine Rollenprüfung hinausgehen, etwa: Ein Spieler sieht ausschließlich seine eigenen mentalen Befunde, nicht die anderer Spieler.
+\end{itemize}
+
+Diese Punkte sind softwaretechnisch eigenständig diskutierbar; ihre Bearbeitung erfolgt in einer konkreten Implementierung oder in weiterführenden Arbeiten.

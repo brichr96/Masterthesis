@@ -1,0 +1,112 @@
+\renewcommand\abstractname{Abstract}
+\chapter{Abstract}
+
+Medical information in professional football is generated in
+distributed contexts --- clinical findings, imaging diagnostics,
+therapeutic measures, functional tests, daily wellness self-reports,
+and the stepwise return-to-play process all produce data that must be
+brought together for the medical care of individual players. The
+established epidemiological surveillance models (UEFA Injury Study,
+OSTRC, Bahr~et~al.) deliver comparability across clubs and leagues
+but do not represent the continuous treatment and return-to-play
+trajectory of a single player. Existing electronic health record
+frameworks (EHR System Functional Model, HL7~FHIR with the
+International Patient Summary) provide the building blocks of modern
+medical informatics but are not adapted to the football-specific
+care workflow.
+
+This thesis develops a conceptual data model and software architecture
+for a medical information system in professional football, following
+the Design Science Research methodology of Hevner et~al. (2004) and
+Peffers et~al. (2007). The contribution is positioned in the
+\emph{Exaptation} quadrant of the Knowledge Contribution Framework of
+Gregor and Hevner (2013): mature solution components are transferred
+into a domain that is currently under-researched in medical
+informatics.
+
+The artefact consists of three components. A conceptual data model
+organises medical information in three layers (structural, content,
+process) and uses a parent-child hierarchy of a universal
+\texttt{work\_item} as its core construction principle. A ruleset
+mechanism serves as a separate, declarative evaluation layer that
+carries thresholds, phase-transition criteria and early-warning
+rules; it is organised in three layers of evidence (validated,
+study-based, club-specific). A prototypical mockup demonstrates the
+model in four functional views (dashboard, player detail, injury
+intake, active RTP phase). Established code systems (ICD-10, ICD-11,
+ICPC-2, SNOMED~CT, LOINC, ATC) anchor the schema, and an
+IPS-compatible profile sketch (\emph{sportmed} profile family)
+addresses domain-specific gaps.
+
+A three-stage evaluation according to the FEDS framework of Venable
+et~al. (2016) was performed: a requirements walkthrough covering
+31~functional and legal requirements (84\,\% coverage in V or A
+status), an illustrative demonstration along a hamstring-strain
+trajectory, and a prototypical technical litmus test. The thesis
+explicitly discusses the limitations: no naturalistic field
+evaluation, an open regulatory classification (MDR), and the
+unresolved institutional maintenance of the validated layer of the
+ruleset.
+
+\textbf{Keywords:} Medical Information System, Professional Football,
+Design Science Research, Return to Play, Electronic Health Record,
+HL7 FHIR, ICD-11, SNOMED CT, Ruleset, Conceptual Data Model.
+
+\newpage
+\renewcommand\abstractname{Kurzfassung}
+\chapter{Kurzfassung}
+
+Medizinische Information im professionellen Fußball entsteht in
+verteilten Dokumentationskontexten: klinische Befunde, bildgebende
+Diagnostik, therapeutische Maßnahmen, funktionelle Tests, tägliche
+Wellness-Selbstauskünfte und der mehrstufige Return-to-Play-Prozess
+erzeugen fortlaufend Daten, die für die medizinische Betreuung des
+einzelnen Spielers zusammengeführt werden müssen. Die etablierten
+epidemiologischen Surveillance-Modelle (UEFA Injury Study, OSTRC,
+Bahr~et~al.) liefern Vergleichbarkeit zwischen Vereinen und Studien,
+bilden den fortlaufenden Behandlungs- und Rückkehrverlauf eines
+einzelnen Spielers aber nicht ab. Etablierte Funktionsmodelle
+klinischer Informationssysteme (EHR-System Functional Model,
+HL7~FHIR mit der International-Patient-Summary-Profilfamilie) stellen
+zwar reife Bausteine bereit, sind aber nicht an den
+fußballspezifischen Workflow angepasst.
+
+Die vorliegende Arbeit entwickelt ein konzeptionelles Datenmodell und
+eine zugehörige Software-Architektur für ein medizinisches
+Informationssystem im professionellen Fußball nach der
+Design-Science-Research-Methodik von Hevner~et~al. (2004) und
+Peffers~et~al. (2007). Der Beitrag ist im Quadranten
+\emph{Exaptation} des Knowledge-Contribution-Framework nach
+Gregor und Hevner (2013) verortet: reife Lösungsbausteine werden in
+eine bislang informatisch wenig erschlossene Domäne übertragen und
+an ihre Eigenheiten angepasst.
+
+Das Artefakt umfasst drei Komponenten. Ein konzeptionelles
+Datenmodell ordnet medizinische Information in drei Schichten
+(Struktur, Inhalt, Prozess) und nutzt eine
+Eltern-Kind-Hierarchie eines universellen \texttt{work\_item} als
+Bauprinzip. Ein Ruleset-Mechanismus dient als vom Datenmodell
+getrennte, deklarative Auswertungsschicht und trägt Schwellenwerte,
+Phasen-Kriterien und Frühwarnungen; er ist in drei
+Evidenz-Schichten organisiert (validiert, studienbasiert,
+vereinseigen). Ein prototypischer Mockup-Auszug demonstriert das
+Modell in vier funktionalen Sichten (Dashboard, Spielerdetail,
+Verletzungserfassung, aktive RTP-Phase). Etablierte Codesysteme
+(ICD-10, ICD-11, ICPC-2, SNOMED~CT, LOINC, ATC) verankern das Schema,
+eine IPS-kompatible Profil-Skizze (sportmed-Profilfamilie) ergänzt
+es um domänen-spezifische Konstrukte.
+
+Eine dreistufige Evaluation gemäß FEDS-Framework nach
+Venable~et~al. (2016) prüft das Artefakt: ein
+Anforderungs-Walkthrough über 31~funktionale und rechtliche
+Anforderungen (84\,\% Abdeckung in V- oder A-Status), eine
+illustrative Demonstration am Hamstring-Verlauf sowie ein
+prototypischer technischer Lackmustest. Die Arbeit benennt
+ausdrücklich ihre Grenzen: keine naturalistische Feldevaluation, eine
+offene regulatorische Einordnung (MDR) sowie die noch nicht geklärte
+institutionelle Trägerschaft der validierten Schicht des Rulesets.
+
+\textbf{Schlagwörter:} Medizinisches Informationssystem,
+Profifußball, Design Science Research, Return to Play, Elektronische
+Patientenakte, HL7 FHIR, ICD-11, SNOMED CT, Ruleset, Konzeptionelles
+Datenmodell.

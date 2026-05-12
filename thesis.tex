@@ -1,0 +1,214 @@
+\documentclass[a4paper,12pt,headsepline,chapterprefix,appendixprefix,numbers=noenddot,oneside,parskip=half*,bibliography=totoc,DIV=15,BCOR=10mm]{scrbook}
+
+%%%% LaTex Formatvorlage für Abschlussarbeiten am Institit eHealth der FH JOANNEUM
+%%%% Version: V2024-05
+%
+%%
+%%% Verwendete Pakete
+%%
+%
+
+% Unter Windows meist "latin1" statt "utf8" verwenden
+\usepackage[utf8]{inputenc}
+\usepackage{setspace}
+%\usepackage[onehalfspacing]{setspace}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage[pdftex]{hyperref}
+\usepackage[pdftex]{graphicx}
+\graphicspath{{Images/}}
+\usepackage{breakcites}
+\usepackage[square]{natbib}
+\usepackage{url}
+\usepackage[most]{tcolorbox}
+\tcbuselibrary{skins, breakable, listings, theorems}
+\usepackage{enumitem}
+\usepackage{ocgx2}
+\usepackage{booktabs}
+
+\usepackage{listings}
+\usepackage{xcolor}
+
+\usepackage{booktabs}
+\usepackage{longtable}
+
+\usepackage{tabularx}
+\usepackage{array}
+
+\usepackage{float}
+
+\usepackage{rotating}
+\usepackage{adjustbox}
+
+\usepackage{pdflscape}
+\usepackage{caption}
+
+\usepackage{microtype}
+
+
+%-----new ones
+%\usepackage{scrlayer-scrpage}
+%\usepackage{totpages}
+%\usepackage{ltxtable}
+%\usepackage{amsmath}
+\usepackage[flushleft]{threeparttable} %for tables
+\usepackage{booktabs} %for tables
+%\usepackage{tablefootnote}
+%\usepackage{listings}
+
+
+% This package is now obsolete as its functionality has been incorporated into the LaTeX format, 
+%but it is still distributed as part of the carlisle bundle.
+%\usepackage{remreset}
+
+% Weist an, eine Regel einen bestimmten Zähler in einem bestimmten Bereich zurücksetzen, 
+%zu dekativieren. Es ist das Gegenstück zu \@addtoreset
+% Syntax: \@removefromreset{Zähler}{Bereich}
+% Dieser Befehl setzt das Paket remreset voraus.
+%Auswirkung: Der Fußnotenzähler wird für den Bereich 'chapter' deaktiviert 
+%
+%--------------
+%\makeatletter 
+%\@removefromreset{footnote}{chapter} 
+%\makeatother
+%--------------
+
+% Sprache:
+
+%%Englisch:
+%\usepackage[english]{babel}
+%Including of the style-file 'fhjoanneum-thesis.sty'
+%\usepackage{fhjoanneum-thesis}
+
+%%Deutsch:
+\usepackage[ngerman]{babel}
+%Including of the style-file 'fhjoanneum-thesis-de.sty'
+\usepackage{fhjoanneum-thesis-de}
+
+
+%Zweites, separates Internetquellenverszeichniss ist seit 2023 NICHT mehr vorgeschrieben
+%\usepackage{multibib}
+%\newcites{www}{Internetquellen} % Deutsch
+%\newcites{www}{Internet sources} % Englisch
+
+%
+%%
+%%% Definitionen
+%%
+%
+
+\author{Christian Briegler}
+
+\title{Konzeptionelles Datenmodell und Software-Architektur für ein medizinisches Informationssystem im professionellen Fußball}
+
+% Entweder ``Bachelor of Science (BSc)'' oder ``Diplomingenieur (Dipl.-Ing.)''
+\degree{Master of Science (MSc.)}
+
+% Your department name eg: 'eHealth'
+\department{eHealth}
+
+\advisor{Dr.
+Baptiste ALCALDE, MSc}
+
+% Entweder "bachelor thesis" bzw. "Bachelorarbeit" oder "master thesis" bzw. "Masterarbeit"
+\kindofthesis{Masterhesis}
+
+% Monat und Jahr der geplanten Graduierung. Nicht vergessen, in der
+% Endfassung die Versionsinfo (in fhjoanneum-thesis.sty) zu löschen!
+\graddate{Mai 2024}
+
+\dedication{}
+%\dedication{\it \normalsize Hier können Sie Ihre eigene emotionale
+%Widmung schreiben. Kurze wir zum Beispiel ``Für meine große Liebe''
+%oder etwas längere wie ``Diese Arbeit widme ich allen, die ihr Leben
+%in den Dienst der Weiterentwicklung der Wissenschaften zum Wohle
+%unserer Gesellschaft gestellt haben''.}
+
+
+
+
+% Ausgabe der Penalties Einstellungen für Debug-Zwecke:
+%\typeout{Current Penalties:^^J
+%\string\clubpenalty=\the\clubpenalty^^J
+%\string\widowpenalty=\the\widowpenalty^^J
+%\string\displaywidowpenalty=\the\displaywidowpenalty}%
+
+
+
+
+%
+%%
+%%% Ab hier nichts mehr ändern !!! (außer includes für weitere/weniger Kapitel
+%%
+%
+
+\begin{document}
+  \pagenumbering{roman}
+  \pagestyle{empty}
+  \frontmatter
+
+  % Vorderseite und Widmung erzeugen
+  \maketitle
+
+  % Danksagungen
+  \include{acknowledgements}
+
+  % Abstract
+  \include{abstract}
+
+  % Inhaltsverzeichnis
+  \tableofcontents
+
+% Remember to use german headings here too
+% For example:
+%\listoffigures
+%\addcontentsline{toc}{chapter}{Abbildungsverzeichnis} 
+  \listoffigures
+  \addcontentsline{toc}{chapter}{List of figures}
+  \listoftables
+  \addcontentsline{toc}{chapter}{List of tables}
+  %\lstlistoflistings
+  %\addcontentsline{toc}{chapter}{List of listings}
+  %\printnomenclature
+  %\addcontentsline{toc}{chapter}{List of abbreviations}
+
+  % Der eigentliche Text beginnt
+  \mainmatter
+  % Seitenzahlen oben
+  \pagestyle{headings}
+
+  % Arabische Ziffern als Seitenzahlen für den Vorspann
+  \pagenumbering{arabic}
+
+
+
+  \include{chapter1}
+  \include{chapter2}
+  \include{chapter3}
+  \include{chapter4}
+  \include{chapter5}
+  \include{chapter6}
+  \include{chapter7}
+  \include{chapter8}
+  \include{chapter_evaluation}
+  \include{chapter9}
+
+  
+  
+  % in case of an english thesis you should use apalike
+  %\bibliographystyle{apalike}
+  % in case of a german thesis you should use apalike-de instead
+  \bibliographystyle{apalike-de}
+
+  %including the bibliography file using its name without extension
+  \bibliography{myBibliography}
+  
+  %Zweites, separates Internetquellenverszeichniss ist seit 2023 NICHT mehr vorgeschrieben
+  %\bibliographystylewww{apalike}
+  %\bibliographywww{myBibliography}
+
+  \appendix
+  \include{appendix1}
+
+
+\end{document}

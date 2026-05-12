@@ -1,0 +1,502 @@
+\chapter{Anforderungen an ein Fußball-MIS im professionellen Vereinskontext}
+\label{chap:anforderungen}
+
+Die in Kapitel~\ref{chap:theoretischer_hintergrund} und
+Kapitel~\ref{chap:prozesse} durchgeführte Analyse hat gezeigt, dass
+medizinische Information im professionellen Fußball nicht isoliert
+entsteht, sondern in wiederkehrenden Zusammenhängen dokumentiert,
+ergänzt und für Entscheidungen herangezogen wird. Dabei wird deutlich,
+dass viele dieser grundlegenden Anforderungen zunächst nicht
+ausschließlich fußballspezifisch sind. Die strukturierte Erfassung
+personenbezogener medizinischer Information, ihre zeitliche
+Fortschreibung sowie die Zusammenführung mehrerer Einträge innerhalb
+eines gemeinsamen Kontexts entsprechen vielmehr Grundprinzipien, wie
+sie auch in EHR-nahen medizinischen Informationssystemen angelegt
+sind.
+
+Ein Fußball-MIS beginnt daher nicht bei null. Ein Teil seiner
+strukturellen Grundlage kann bereits durch allgemeine Anforderungen
+medizinischer Informationssysteme beschrieben werden. Die
+vorangegangenen Kapitel haben jedoch zugleich gezeigt, dass diese
+Basisschicht für den Vereinskontext allein nicht ausreicht. Die in
+Abschnitt~\ref{sec:info_structures} beschriebene verteilte Entstehung
+medizinischer Information, ihre Nutzung in interdisziplinären
+Entscheidungsprozessen nach Abschnitt~\ref{sec:decision_processes}
+sowie die enge Verknüpfung von Gesundheitsstatus, Belastbarkeit und
+sportlicher Verfügbarkeit erzeugen zusätzliche Anforderungen, die über
+generische EHR-Strukturen hinausgehen.
+
+Ziel dieses Kapitels ist es nicht, die Unterschiede zwischen
+klinischen Standardprozessen und dem professionellen Fußball
+darzustellen. Vielmehr werden auf Grundlage der in den vorangegangenen
+Kapiteln herausgearbeiteten Kontextbedingungen diejenigen Anforderungen
+formuliert, die ein Fußball-MIS erfüllen sollte. Das Kapitel
+unterscheidet dabei zwischen einer allgemeinen strukturellen
+Basisschicht eines EHR-nahen Systems und denjenigen Erweiterungen, die
+sich aus den spezifischen Bedingungen des professionellen Fußballs
+ergeben.
+
+Methodisch folgt das Kapitel der in
+Abschnitt~\ref{sec:methodik:peffers} beschriebenen DSR-Aktivität
+\emph{Define Objectives of a Solution}. Die Anforderungen werden
+literaturgestützt aus den in
+Kapitel~\ref{chap:theoretischer_hintergrund} und
+Kapitel~\ref{chap:prozesse} herausgearbeiteten Problemstellungen sowie
+aus etablierten Standards der medizinischen Informatik abgeleitet. Zur
+besseren Referenzierbarkeit erhält jede Anforderung eine eindeutige
+ID. Anforderungen aus dem Bereich \textbf{A} sind allgemeine EHR-nahe
+Basisanforderungen, Anforderungen aus dem Bereich \textbf{B} sind
+fußballspezifische Funktionsanforderungen, Anforderungen aus dem
+Bereich \textbf{C} bilden die rechtlichen Rahmenbedingungen ab. Eine
+zusammenfassende Übersicht aller Anforderungen folgt in
+Abschnitt~\ref{sec:anf_uebersicht}.
+
+% =========================================================================
+\section{Allgemeine Kernfunktionen eines EHR-nahen Systems}
+\label{sec:ehr_kernfunktionen}
+
+Eine weit verbreitete Systematisierung geht auf den Bericht
+\textit{Key Capabilities of an Electronic Health Record System} des
+Institute of Medicine \citep{iom2003ehr} zurück. Der Bericht beschreibt
+acht Kernfunktionen, die ein EHR-System abdecken soll, und bildet die
+Grundlage für den \textit{EHR-System Functional Model} der Health
+Level Seven International \citep{hl7ehrfm}. Diese acht Kernfunktionen
+werden im Folgenden als Anforderungen \textbf{A.1} bis \textbf{A.8}
+geführt und bilden die strukturelle Basisschicht, an die die in den
+folgenden Abschnitten abgeleiteten fußballspezifischen Anforderungen
+anschließen.
+
+Die in Tabelle~\ref{tab:ehr_core_functions} aufgeführten Kernfunktionen
+beschreiben die generische Basisschicht eines medizinischen
+Informationssystems. Die nachfolgenden Abschnitte ergänzen diese
+Basisschicht um diejenigen Anforderungen, die sich aus den in
+Kapitel~\ref{chap:theoretischer_hintergrund} und
+Kapitel~\ref{chap:prozesse} beschriebenen Prozesszusammenhängen sowie
+den daraus folgenden Dokumentationsbedingungen des professionellen
+Fußballs ergeben.
+
+\begin{table}[H]
+\centering
+\caption[Allgemeine Kernfunktionen eines EHR-nahen Systems]{Allgemeine
+Kernfunktionen eines EHR-nahen Systems. Übersetzung und
+Zusammenfassung nach \citep{iom2003ehr}.}
+\label{tab:ehr_core_functions}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{p{1.0cm} p{4.6cm} p{8.0cm}}
+\toprule
+\textbf{ID} & \textbf{Kernfunktion} & \textbf{Kurzbeschreibung} \\
+\midrule
+A.1 & Gesundheitsinformation und -daten
+    & Erfassung und Bereitstellung gesundheitsbezogener Informationen einer Person. \\
+A.2 & Ergebnisverwaltung
+    & Elektronische Verwaltung und Verfügbarkeit diagnostischer und anderer Untersuchungsergebnisse. \\
+A.3 & Anordnungs- und Auftragsmanagement
+    & Strukturierte Erfassung und Verwaltung medizinischer Anordnungen und Aufträge. \\
+A.4 & Entscheidungs-unterstützung
+    & Wissens- und regelbasierte Unterstützungsfunktionen für klinische Entscheidungen. \\
+A.5 & Elektronische Kommunikation und Konnektivität
+    & Elektronischer Informationsaustausch zwischen Beteiligten und Systemen. \\
+A.6 & Patienteneinbindung
+    & Funktionen zur Mitwirkung und Information von Patientinnen und Patienten. \\
+A.7 & Administrative Prozesse
+    & Unterstützung administrativer und organisatorischer Prozesse im Versorgungskontext. \\
+A.8 & Berichtswesen und populationsbezogenes Management
+    & Berichts-, Auswertungs- und populationsbezogene Managementfunktionen. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+% =========================================================================
+\section{Fallbezogene Abbildung von Gesundheitsproblemen}
+\label{sec:anf_gesundheitsproblem}
+
+Wie in Abschnitt~\ref{sec:gesundheitsproblem_management} dargestellt,
+bildet das Gesundheitsproblem im Vereinskontext den Bezugspunkt, dem
+nachfolgende Diagnosen, Befunde, Maßnahmen und Statusveränderungen
+zugeordnet werden. Diese Funktion als prozessauslösende Einheit muss
+im Fußball-MIS strukturell abbildbar sein.
+
+\paragraph{Anforderung B.1.1.}
+Gesundheitsprobleme müssen als eigene, fallbezogene Objekte im Modell
+abgebildet werden. Dokumentiert werden müssen nicht nur Diagnose und
+Zeitpunkt, sondern auch Merkmale wie Schweregrad, Ausfallbezug,
+Rezidivstatus und die Auswirkungen auf Training und Spielteilnahme.
+
+\paragraph{Anforderung B.1.2.}
+Da sich Verletzungen, akute Erkrankungen, chronische Erkrankungen und
+mentale Gesundheitsprobleme in ihrer Entstehung unterscheiden
+(vgl.~Abschnitt~\ref{sec:gesundheitsproblem_management}), muss das
+Modell flexibel genug sein, um alle vier Typen abzubilden.
+
+\paragraph{Anforderung B.1.3.}
+Ein dokumentiertes Gesundheitsproblem muss mit nachfolgenden
+Informationen verknüpfbar bleiben, etwa zu Teilnahmestatus,
+Rehabilitationsverlauf oder Rückkehrentscheidungen. Das Modell muss
+das Gesundheitsproblem als prozessauslösende Einheit abbilden, an die
+weitere Befunde, Maßnahmen und Verlaufsinformationen fallbezogen
+angehängt werden können.
+
+% =========================================================================
+\section{Abbildung von Teilnahmestatus und sportlicher Verfügbarkeit}
+\label{sec:anf_teilnahmestatus}
+
+Der Teilnahmestatus beschreibt, in welchem Umfang ein Spieler aktuell
+am Trainings- und Spielbetrieb teilnehmen kann. Er leitet sich aus dem
+aktiven Gesundheitsproblem, der aktuellen RTP-Phase und den
+dokumentierten Messwerten ab (vgl.~Abschnitt~\ref{sec:rtp}).
+
+\paragraph{Anforderung B.2.1.}
+Der Teilnahmestatus muss vom System aus den vorliegenden Daten
+berechnet werden, nicht manuell eingetragen. Die Berechnung aus
+bestehenden Daten vermeidet doppelte Eingaben, verhindert Widersprüche
+zwischen Status und medizinischer Datenlage und macht jederzeit
+nachvollziehbar, auf welchen Informationen ein Status beruht.
+
+\paragraph{Anforderung B.2.2.}
+Das Fußball-MIS muss verschiedene Abstufungen unterscheiden können:
+volle Trainingsfähigkeit, individuelle Belastbarkeit, eingeschränkte
+Mannschaftsteilnahme und fehlende Spielverfügbarkeit. Diese
+Abstufungen sind kein reiner medizinischer Befund, sondern ein eigener
+funktionaler Zustand.
+
+\paragraph{Anforderung B.2.3.}
+Da sich der Status im Verlauf eines Falls mehrfach ändert, muss er mit
+Verlaufshistorie gespeichert werden. Dadurch lässt sich später
+rekonstruieren, wann welcher Status galt.
+
+\paragraph{Anforderung B.2.4.}
+Welche Daten in die Berechnung einfließen, ist in der
+sportmedizinischen Literatur gut belegt. RTP-Entscheidungen stützen
+sich dort auf drei Dimensionen: den medizinischen Status (Diagnose,
+Schweregrad, aktives Gesundheitsproblem), funktionelle Kriterien
+(RTP-Phase, Ergebnisse aus Kraft-, Sprung- und Beweglichkeitstests)
+und die psychosoziale Bereitschaft (Wellness-Einträge, Schmerz,
+mentale Bereitschaft) \citep{Creighton2010, Ardern2016}. Das
+konzeptionelle Modell muss diese drei Bereiche als Datenbasis
+bereitstellen. Wie daraus konkret ein Status berechnet wird, ist eine
+Frage der Implementierung.
+
+% =========================================================================
+\section{Prozesshafte Abbildung von Rehabilitation und Return to Play}
+\label{sec:anf_rtp}
+
+Wie in Abschnitt~\ref{sec:rtp} dargestellt, bezeichnet Return to Play
+keinen einzelnen Zeitpunkt, sondern einen kriterienbasierten Prozess
+mit drei aufeinanderfolgenden Elementen. Dieser Prozess muss im
+Fußball-MIS als mehrstufiger und fortschreibbarer Verlauf abbildbar
+sein.
+
+\paragraph{Anforderung B.3.1.}
+Der RTP-Prozess muss als mehrstufiger Verlauf modelliert werden, der
+während der Rehabilitation fortgeschrieben wird. Dokumentiert werden
+müssen dabei nicht nur einzelne Maßnahmen, sondern auch
+Rehabilitationsphasen, Phasenübergänge, Teilfreigaben, Rückschritte
+und abschließende Rückkehrentscheidungen.
+
+\paragraph{Anforderung B.3.2.}
+Für jeden Phasenübergang muss das Fußball-MIS festhalten, wann er
+erfolgte, welche Einschränkungen weiterhin bestanden und auf welche
+Befunde, Messungen oder funktionellen Kriterien sich die Entscheidung
+stützte. Rückkehrprozesse dürfen damit nicht als singuläre
+Entscheidung, sondern müssen als verlaufsbezogene Abfolge
+dokumentierbarer Zustandswechsel modelliert werden. Erst eine solche
+Verlaufsdokumentation macht nachvollziehbar, ob ein Phasenwechsel
+kriterienbasiert erfolgte~--- eine Anforderung, die angesichts der in
+Abschnitt~\ref{sec:rtp} beschriebenen erhöhten
+Reinjury-Wahrscheinlichkeit bei vorzeitigem Phasenwechsel besondere
+Relevanz hat.
+
+\paragraph{Anforderung B.3.3.}
+Einzubeziehen sind auch belastungsbezogene Bewertungen. Für die
+Dokumentation muss abbildbar sein, wie ein Spieler auf konkrete
+Belastungen reagiert, ob bestimmte Trainingsformen toleriert werden
+und ob die Voraussetzungen für den nächsten Rehabilitationsschritt
+erfüllt sind.
+
+% =========================================================================
+\section{Interdisziplinäre Dokumentation und Entscheidungsfindung}
+\label{sec:anf_interdisziplinaer}
+
+Wie in Abschnitt~\ref{sec:decision_processes} und
+Abschnitt~\ref{sec:massnahmen} beschrieben, ist medizinische Betreuung
+im professionellen Fußball das Ergebnis interdisziplinärer
+Zusammenarbeit verschiedener Akteursgruppen.
+
+\paragraph{Anforderung B.4.1.}
+Dokumentiert werden muss nicht nur der Inhalt einer Einschätzung,
+sondern auch ihr fachlicher Ursprung, ihr Bezug zu einem konkreten
+Gesundheitsproblem oder Rehabilitationsverlauf sowie ihre Bedeutung
+für nachfolgende Entscheidungen. Erforderlich ist eine Struktur, in
+der mehrere Beurteilungen, Freigaben, Einschränkungen oder Anpassungen
+innerhalb eines gemeinsamen Verlaufs zusammengeführt werden können,
+ohne dass ihre jeweilige Herkunft verloren geht.
+
+\paragraph{Anforderung B.4.2.}
+Das System muss eine rollenbasierte Zugriffskontrolle strukturell
+vorsehen, die sicherstellt, dass sensible Informationen nur für
+berechtigte Akteursgruppen sichtbar sind. Medizinische
+Detailinformationen unterliegen im professionellen Fußball denselben
+datenschutzrechtlichen Anforderungen wie in klinischen Kontexten. Die
+rechtliche Grundlage dieser Anforderung wird in
+Abschnitt~\ref{sec:rechtliche_rahmenbedingungen} unter
+\textbf{C.2.1} ausgeführt.
+
+Interdisziplinäre Beiträge werden damit fallbezogen zusammengeführt,
+bleiben aber rollenbezogen ausweisbar und zugangskontrolliert.
+
+% =========================================================================
+\section{Abbildung von Wellness und mentaler Gesundheit}
+\label{sec:anf_wellness}
+
+Wie in Abschnitt~\ref{sec:wellness} dargestellt, erfüllt der Bereich
+Wellness und mentale Gesundheit im professionellen Fußball zwei
+funktional unterschiedliche Rollen: als eigenständiges Schutzgut und
+als medizinisch relevanter Einflussfaktor auf Verletzungsrisiko und
+Rehabilitationsverlauf. Beide Funktionen erzeugen eigenständige
+Dokumentationsanforderungen.
+
+\paragraph{Anforderung B.5.1.}
+Subjektive Selbstauskünfte der Spieler müssen strukturiert erfassbar
+und zeitlich fortschreibbar sein. Da sie nicht durch Untersuchung,
+sondern wie in Abschnitt~\ref{sec:wellness} beschrieben durch tägliche
+Selbstauskunft entstehen, sind sie als eigenständiger Eintragstyp zu
+modellieren und dürfen nicht mit klinisch erhobenen Befunden
+gleichgesetzt werden.
+
+\paragraph{Anforderung B.5.2.}
+Psychologische Bereitschaft muss als dokumentierbarer Parameter in
+Freigabeentscheidungen einbindbar sein. Wie in
+Abschnitt~\ref{sec:wellness} gezeigt, erhielt das subjektive Feedback
+des Spielers in der einschlägigen Expertenbefragung den höchsten
+Konsenswert aller bewerteten RTP-Kriterien. Wellness- und
+Mentalgesundheitsdaten müssen daher so modelliert werden, dass sie
+sowohl für die individuelle Verlaufsbeurteilung als auch als Eingabe
+in die kriterienbasierten Entscheidungsprozesse nach
+Abschnitt~\ref{sec:anf_rtp} nutzbar sind.
+
+% =========================================================================
+\section{Dokumentation von Medikation und Impfung}
+\label{sec:anf_medikation}
+
+Wie in Abschnitt~\ref{sec:massnahmen} beschrieben, stellt
+medikamentöse Behandlung einen Teilbereich therapeutischer Maßnahmen
+dar, der eine eigene Dokumentationslogik aufweist. Impfungen folgen
+einer anderen Bezugslogik und müssen separat modelliert werden.
+
+\paragraph{Anforderung B.6.1.}
+Medikationen müssen mit definiertem Beginn, möglichem Ende und Bezug
+zu einem aktiven Gesundheitsproblem erfassbar sein.
+
+\paragraph{Anforderung B.6.2.}
+Das Modell muss die strukturierte Darstellung gleichzeitig
+verabreichter Medikamente ermöglichen, um die spätere Integration
+externer Drug-Safety-Dienste vorzubereiten, auch wenn diese nicht
+selbst implementiert werden.
+
+\paragraph{Anforderung B.6.3.}
+Impfungen beziehen sich nicht auf ein konkretes Gesundheitsproblem,
+sondern auf den Spieler als Person. Das System muss sie spielerbezogen
+und unabhängig von einem aktiven Fall dokumentierbar machen.
+
+Beide Bereiche werden damit als eigenständige Einheiten modelliert:
+Medikation als fallbezogener, Impfung als spielerbezogener Eintrag.
+
+% =========================================================================
+\section{Rollen- und adressatengerechte Informationsbereitstellung}
+\label{sec:anf_rollen}
+
+Wie in Abschnitt~\ref{sec:stakeholder} beschrieben, nutzen die
+verschiedenen Akteursgruppen im professionellen Fußball dieselben
+Informationsbereiche mit unterschiedlicher Zielsetzung und
+unterschiedlichem Detaillierungsgrad. Dieselbe medizinische
+Informationsbasis sollte daher für unterschiedliche Nutzergruppen in
+jeweils geeigneter Form bereitstellbar sein.
+
+\paragraph{Anforderung B.7.1.}
+Erforderlich ist eine Struktur, in der aus einer gemeinsamen
+Datenbasis unterschiedliche Informationssichten abgeleitet werden
+können. Während für medizinische und therapeutische Entscheidungen
+eine differenzierte Dokumentation benötigt wird, stehen in anderen
+Nutzungskontexten~--- etwa für den Trainerstab oder das
+Management~--- verdichtete Angaben zu Teilnahmestatus, Belastbarkeit
+und Verfügbarkeit im Vordergrund.
+
+\paragraph{Anforderung B.7.2.}
+Das System muss zwischen detaillierter Dokumentation und
+adressatengerechter Bereitstellung unterscheiden können, ohne dass
+dafür getrennte Datenbestände entstehen.
+
+% =========================================================================
+\section{Rechtliche Rahmenbedingungen}
+\label{sec:rechtliche_rahmenbedingungen}
+
+Neben den bislang beschriebenen fachlichen Anforderungen unterliegt
+das Fußball-MIS rechtlichen Rahmenbedingungen, die eigenständige
+Anforderungen an Dokumentation, Zugriff und Verarbeitung medizinischer
+Information erzeugen. Drei Aspekte sind zu unterscheiden.
+
+\subsection*{Gesundheitsdaten als besondere Datenkategorie}
+
+Medizinische Informationen von Spielern sind Gesundheitsdaten im Sinne
+von Art.~4 Nr.~15 DSGVO und fallen damit unter die besonderen
+Kategorien personenbezogener Daten nach Art.~9 DSGVO
+\citep{dsgvo2016}. Ihre Verarbeitung ist grundsätzlich verboten und
+nur aufgrund einer der in Art.~9 Abs.~2 DSGVO abschließend
+aufgezählten Ausnahmen zulässig. Für den Vereinskontext relevant sind
+die ausdrückliche Einwilligung des Spielers (Art.~9
+Abs.~2 Buchstabe~a DSGVO) sowie die Verarbeitung durch medizinisches
+Fachpersonal mit Berufsgeheimnispflicht (Art.~9 Abs.~2 Buchstabe~h
+DSGVO). Neuere Analysen zeigen zudem, dass auch reine Leistungs- und
+Trainingsdaten im Profisport regelmäßig unter den
+Gesundheitsdatenbegriff fallen, da sie Rückschlüsse auf die physische
+und psychische Verfassung der Sportler zulassen
+\citep{piltz2025sport}.
+
+\paragraph{Anforderung C.1.1.}
+Das Fußball-MIS muss die Verarbeitung von Gesundheitsdaten
+ausschließlich auf einer der in Art.~9 Abs.~2 DSGVO genannten
+Rechtsgrundlagen ermöglichen. Die Anforderung erstreckt sich dabei auf
+den gesamten Datenbestand, nicht nur auf klinisch erhobene Befunde.
+
+\subsection*{Ärztliche Verschwiegenheitspflicht}
+
+Medizinisches Personal unterliegt zusätzlich zur DSGVO der ärztlichen
+Verschwiegenheitspflicht nach §~54 Ärztegesetz
+\citep{aerztegesetz1998}. Diese verpflichtet Ärzte und deren
+Hilfspersonen zur Verschwiegenheit über alle in Ausübung ihres Berufes
+anvertrauten oder bekannt gewordenen Geheimnisse. Die
+Verschwiegenheitspflicht gilt ausdrücklich auch gegenüber dem
+Arbeitgeber, also gegenüber Vereinsleitung und Trainerstab. Eine
+Weitergabe medizinischer Detailinformationen an nicht medizinische
+Rollen setzt eine ausdrückliche Entbindung durch den Spieler voraus,
+die nach Möglichkeit schriftlich zu dokumentieren ist
+\citep{aektirol}.
+
+\paragraph{Anforderung C.2.1.}
+Das Fußball-MIS muss Schreib- und Leserechte nach der rechtlichen
+Zuständigkeit der jeweiligen Rolle differenzieren. Die in
+Abschnitt~\ref{sec:anf_interdisziplinaer} unter \textbf{B.4.2}
+geforderte rollenbasierte Zugriffskontrolle ist damit nicht nur eine
+fachliche, sondern eine unmittelbare rechtliche Anforderung.
+
+\subsection*{Einwilligung und besonders sensible Datenbereiche}
+
+Für sensible Informationsbereiche bestehen erhöhte
+Schutzanforderungen. Dies betrifft insbesondere Daten zu Wellness und
+mentaler Gesundheit (vgl.~Abschnitt~\ref{sec:wellness}), die auf
+Selbstauskunft der Spieler beruhen und einen direkten Einblick in
+deren psychische Verfassung erlauben. Eine pauschale Einwilligung im
+Rahmen des Spielervertrags ist dafür nicht ausreichend; erforderlich
+ist eine hinreichend konkrete, zweckgebundene und jederzeit
+widerrufbare Einwilligung \citep{dsgvo2016}.
+
+\paragraph{Anforderung C.3.1.}
+Das Fußball-MIS muss dokumentierte Einwilligungen abbilden können und deren Gültigkeit bei Zugriffsentscheidungen
+berücksichtigen.
+
+\paragraph{Anforderung C.3.2.}
+Das Datenmodell muss ein Sicherheits- und Zugriffskonzept unterstützen, das eine
+rollenbasierte Differenzierung medizinischer Informationen ermöglicht. Aus Art.~32
+DSGVO ergibt sich die Notwendigkeit, personenbezogene Gesundheitsdaten durch
+geeignete technische und organisatorische Maßnahmen zu schützen. Für ein
+fußballspezifisches Fußball-MIS bedeutet dies insbesondere, dass
+Zugriffsrechte nicht pauschal, sondern abhängig von Rolle, Zweck und fachlicher
+Zuständigkeit vergeben werden müssen. Das Modell muss daher Rollen,
+Berechtigungen, Einwilligungen und Zugriffsentscheidungen als eigene
+Strukturelemente vorsehen.
+
+Maßnahmen wie Verschlüsselung und Protokollierung betreffen primär die technische
+Implementierung und werden in dieser Arbeit nicht als eigenständige Datenobjekte
+modelliert. Sie bilden jedoch relevante Rahmenbedingungen für die spätere
+Systemumsetzung. Pseudonymisierung ist im operativen Betreuungsprozess nur
+eingeschränkt geeignet, da medizinische Entscheidungen im Vereinsalltag einem
+konkreten Spieler zugeordnet werden müssen. Sie kann jedoch für abgeleitete
+Auswertungen, etwa zu statistischen oder sportwissenschaftlichen Zwecken, relevant
+sein.
+
+Eine genauere juristische Betrachtung folgt später in der Arbeit. Für
+das Datenmodell in Kapitel~\ref{chap:modell} heißt das: Rollen,
+Einwilligungen und Zugriffsentscheidungen müssen im Modell vorgesehen
+sein.
+
+% =========================================================================
+\section{Zwischenfazit und Überleitung zur Modellbildung}
+\label{sec:anf_uebersicht}
+
+Die in diesem Kapitel formulierten Anforderungen bilden den fachlichen
+Referenzrahmen für die nachfolgende Modellbildung. Sie verbinden allgemeine
+EHR-nahe Basisanforderungen mit fußballspezifischen Funktionsanforderungen
+sowie Anforderungen aus dem Compliance- und Rechtsrahmen.
+Tabelle~\ref{tab:anf_uebersicht} fasst alle 31~Anforderungen mit Kurzbezug
+zusammen; die ausführlichen Beschreibungen finden sich in den jeweils
+genannten Abschnitten dieses Kapitels.
+
+\begin{longtable}{p{1.0cm} p{4.6cm} p{8.0cm}}
+\caption{Übersicht aller Anforderungen an ein Fußball-MIS, gegliedert nach
+allgemeinen EHR-Kernfunktionen (A), fußballspezifischen Funktionsanforderungen
+(B) und rechtlichen Rahmenbedingungen (C). Eigene Darstellung.}
+\label{tab:anf_uebersicht} \\
+\toprule
+\textbf{ID} & \textbf{Kurzbezeichnung} & \textbf{Kernanforderung} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\tablename\ \thetable\ (Fortsetzung)} \\
+\toprule
+\textbf{ID} & \textbf{Kurzbezeichnung} & \textbf{Kernanforderung} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\bottomrule
+\endlastfoot
+\multicolumn{3}{l}{\textit{A — Allgemeine EHR-Kernfunktionen
+(Abschnitt~\ref{sec:ehr_kernfunktionen})}} \\
+\midrule
+A.1 & Gesundheitsinformation und -daten & Erfassung und Bereitstellung gesundheitsbezogener Informationen einer Person. \\
+A.2 & Ergebnisverwaltung & Verwaltung und Verfügbarkeit diagnostischer und anderer Untersuchungsergebnisse. \\
+A.3 & Anordnungs- und Auftragsmanagement & Strukturierte Erfassung medizinischer Anordnungen und Aufträge. \\
+A.4 & Entscheidungsunterstützung & Wissens- und regelbasierte Unterstützung klinischer Entscheidungen. \\
+A.5 & Elektronische Kommunikation & Informationsaustausch zwischen Beteiligten und Systemen. \\
+A.6 & Patienteneinbindung & Funktionen zur Mitwirkung und Information der Patient:innen. \\
+A.7 & Administrative Prozesse & Unterstützung administrativer und organisatorischer Prozesse. \\
+A.8 & Berichtswesen und populationsbezogenes Management & Auswertungs- und Managementfunktionen. \\
+\midrule
+\multicolumn{3}{l}{\textit{B — Fußballspezifische Funktionsanforderungen}} \\
+\midrule
+B.1.1 & Fallobjekt Gesundheitsproblem & Gesundheitsprobleme als eigenständige, fallbezogene Objekte modellieren. \\
+B.1.2 & Vier Problemtypen abbildbar & Verletzungen, akute, chronische und mentale Probleme strukturell unterstützen. \\
+B.1.3 & Verknüpfbarkeit über Verlauf & Gesundheitsprobleme mit nachfolgenden Befunden und Maßnahmen verknüpfen. \\
+B.2.1 & Teilnahmestatus berechnet & Status aus Daten ableiten, nicht manuell setzen. \\
+B.2.2 & Mehrere Status-Stufen & Volle Teilnahme, individuelle Belastbarkeit, eingeschränkt, nicht verfügbar. \\
+B.2.3 & Verlaufshistorie Status & Statusänderungen zeitlich nachvollziehbar speichern. \\
+B.2.4 & Drei Datendimensionen für RTP & Medizinischer, funktioneller, psychosozialer Status als Basis. \\
+B.3.1 & RTP als mehrstufiger Verlauf & Phasen, Übergänge, Teilfreigaben, Rückschritte abbilden. \\
+B.3.2 & Phasenübergangs-Dokumentation & Zeitpunkt, Einschränkungen, Kriterien je Übergang. \\
+B.3.3 & Belastungsbezogene Bewertungen & Belastungsreaktionen und Trainingstoleranz dokumentierbar. \\
+B.4.1 & Interdisziplinäre Beiträge & Inhalt, fachlicher Ursprung und Bezug erhalten bleiben. \\
+B.4.2 & Rollenbasierte Zugriffskontrolle & Sensible Inhalte rollenbezogen sichtbar. \\
+B.5.1 & Selbstauskunft strukturierbar & Wellness-Einträge als eigener Eintragstyp, zeitlich fortschreibbar. \\
+B.5.2 & Psychologische Bereitschaft & Als dokumentierbarer Parameter in Freigaben einbindbar. \\
+B.6.1 & Medikation strukturiert & Beginn, Ende, Bezug zum Gesundheitsproblem. \\
+B.6.2 & Wechselwirkungs-Prüfung vorbereitet & Strukturierte Erfassung zur Anbindung externer Dienste. \\
+B.6.3 & Impfung spielerbezogen & Spielerbezogene, fallunabhängige Dokumentation. \\
+B.7.1 & Adressatengerechte Sichten & Verschiedene Detailtiefen aus gemeinsamer Basis ableitbar. \\
+B.7.2 & Trennung Erfassung/Anzeige & Keine Doppelung von Datenbeständen für unterschiedliche Sichten. \\
+\midrule
+\multicolumn{3}{l}{\textit{C — Rechtliche Rahmenbedingungen
+(Abschnitt~\ref{sec:rechtliche_rahmenbedingungen})}} \\
+\midrule
+C.1.1 & Rechtsgrundlage nach DSGVO Art.~9 & Verarbeitung nur auf zulässiger Rechtsgrundlage. \\
+C.2.1 & Berufsgeheimnis & Zugriffsdifferenzierung nach Rolle und Zuständigkeit. \\
+C.3.1 & Einwilligungsverwaltung & Dokumentierte Einwilligungen abbildbar und gültigkeitsprüfbar. \\
+C.3.2 & Sicherheits- und Zugriffskonzept & Rollen, Berechtigungen, Einwilligungen als Strukturelemente. \\
+\end{longtable}
+
+In Kapitel~\ref{chap:modell} wird gezeigt, wie diese Anforderungen in ein
+konzeptionellen Datenmodell überführt werden. Dabei stehen jene
+Modellbestandteile im Vordergrund, die für die strukturierte Abbildung von
+Gesundheitsproblemen, Teilnahmestatus, RTP, interdisziplinären Beiträgen
+sowie Rollen- und Zugriffskontexten erforderlich sind. Die softwaretechnische
+Einordnung in Kapitel~\ref{chap:architektur} ergänzt diese Perspektive um
+Aspekte der späteren Umsetzung.

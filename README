@@ -1,0 +1,32 @@
+Generating a PDF document:
+
+  For generating a complete PDF document, you have to execute the following
+  commands:
+
+  1. pdflatex thesis.tex
+  2. bibtex thesis
+  3. bibtex www
+  4. pdflatex thesis.tex (3 times!)
+
+  The first command generates all references, the second and third generate
+  the bibliographies for "normal" bibliography and for the internet sources.
+  You have to execute the fourth command 3 times, to get an error free PDF
+  document.
+
+
+Switching from english to german:
+
+  To switch the whole document from english to german, you have to edit 2
+  files: thesis.tex and fhjoanneum-thesis.sty
+
+  thesis.tex:
+  - replace "\usepackage[english]{babel}" with "\usepackage[ngerman]{babel}"
+  - replace "\newcites{www}{Internet sources}" with "\newcites{www}{Internetquellen}"
+  - replace the "addcontentsline" with the corresponding "Abbildungsverzeichnis"
+    and "Tabellenverzeichnis"
+  - replace the "apalike" bibliography style (quite at the end of the
+    document) with "apalike-de"
+
+  fhjoanneum-thesis.sty:
+  - simply replace all neccessary english words and sentences with their correct
+    german counterparts

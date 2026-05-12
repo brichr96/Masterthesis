@@ -1,0 +1,1237 @@
+% =====================================================================
+% Kapitel 8: Ergebnis
+%
+% Vorausgesetzte Pakete:
+%   inputenc/utf8, fontenc/T1, babel/ngerman, booktabs, longtable,
+%   tabularx, listings, xcolor, natbib, amssymb, graphicx
+%
+% Symbol-Konvention in der Coverage-Matrix:
+%   $\bullet$  primärer Realisierungslokus
+%   $\circ$    unterstützender Beitrag
+%   leer       nicht zugeordnet
+%
+% Status-Kürzel:
+%   V  vollständig im Artefakt realisiert
+%   A  architektonisch verankert
+%   E  Schema-Erweiterung im Konstruktionsprozess abgeleitet
+%   O  offen
+% =====================================================================
+
+\chapter{Ergebnis}
+\label{ch:ergebnis}
+
+\lstdefinelanguage{yaml}{
+  keywords={true,false,null,when,then,id,entity,source,rules},
+  sensitive=true,
+  comment=[l]{\#}
+}
+\lstdefinestyle{yamlstyle}{
+  language=yaml,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\bfseries,
+  commentstyle=\color{gray},
+  columns=fullflexible,
+  breaklines=true,
+  frame=single,
+  numbers=none,
+  showstringspaces=false,
+  upquote=false
+}
+
+\section{Artefakt im Überblick}
+\label{sec:ergebnis-uebersicht}
+
+Das in dieser Arbeit konstruierte Artefakt besteht aus drei Komponenten. Nach der Klassifikation von \citep{Gregor2013} ordnen sich diese Komponenten den DSR-Artefakttypen \emph{Model}, \emph{Method} und \emph{Instantiation} zu:
+
+\begin{itemize}
+  \item Ein \textbf{konzeptionelles Datenmodell} für die Erfassung medizinischer Information im professionellen Fußball, organisiert in drei Schichten und über die Eltern-Kind-Hierarchie eines universellen \texttt{work\_item} aufgebaut. Das Schema ist in Abschnitt \ref{sec:ergebnis-schema} ausgeführt.
+  \item Ein \textbf{Ruleset-Mechanismus} (Method) als vom Datenmodell getrennte Konfigurationsschicht, der Schwellenwerte, Phasen-Kriterien und Frühwarn-Regeln deklarativ trägt und schemazentriert auf den Datenbestand wirkt. Aufbau und Anwendung des Rulesets sind in Abschnitt \ref{sec:ergebnis-ruleset} dargestellt.
+  \item Ein \textbf{prototypischer Mockup-Auszug} (Instantiation) auf Basis des Modells, der die Anwendung am Spielerstatus, am Anlass-Baum und am RTP-Phasen-Detail demonstriert. Die Mockups sind in Abschnitt \ref{sec:ergebnis-prototyp} aufgeführt.
+\end{itemize}
+
+Eingerahmt werden die drei Komponenten durch zwei begleitende Ergebnis-Aussagen: die Standardisierungs-Strategie über Codesystem-Anker und kompositionale Verlaufs-Standardisierung sowie die im Konstruktionsprozess getroffenen Designentscheidungen mit ihren Anforderungs-Bezügen. Das Mapping des Gesamt-Artefakts auf die in Tabelle~\ref{tab:anf_uebersicht} formulierten Anforderungen folgt im Anschluss.
+
+\section{Schema}
+\label{sec:ergebnis-schema}
+
+Das konzeptionelle Modell aus Kapitel~\ref{chap:modell} wurde in ein
+Datenbankschema mit 16 Tabellen umgesetzt. Die folgenden Abschnitte
+gehen die Tabellen thematisch durch: Gesundheitsproblem, Diagnostik
+und Messung, Behandlung, Return to Play und die Persistierung von
+Regelausgaben. Pro Bereich wird gezeigt, welche Optionen es im
+Entwurf gab und welche Lösung gewählt wurde. Den Abschluss bildet
+das Gesamtschema (Abbildung~\ref{fig:schema-gesamt}) zusammen mit
+dem Übergang zum Ruleset, das in Abschnitt~\ref{sec:ergebnis-ruleset}
+eigenständig behandelt wird.
+
+
+\subsection{Gesundheitsproblem}
+\label{sec:schema-health-problem}
+
+Drei Arten von Gesundheitsproblemen sind abzubilden: akute Verletzung,
+akute Erkrankung und chronische Erkrankung. Eine gemeinsame Tabelle
+hätte die Pflichtfelder verwischt, denn eine Verletzung braucht
+Lokalisation, Mechanismus und Kontaktart, eine Erkrankung nicht.
+Drei separate Tabellen wären redundant gewesen, weil akute und
+chronische Erkrankungen fast identische Felder haben.
+
+{\sloppy
+Daher zwei Tabellen: \texttt{injury} für Verletzungen und
+\texttt{condition} für Erkrankungen. \texttt{condition} bildet
+sowohl akute als auch chronische Verläufe ab, der Unterschied liegt
+im \texttt{is\_chronic}-Flag.
+\par}
+
+In \texttt{injury} sind \texttt{mechanism} und \texttt{contact\_type}
+enthalten. Diese Felder bilden die in
+Abschnitt~\ref{sec:gesundheitsproblem_management} beschriebene
+Differenzierung von Verletzungen über Mechanismus und Kontext im Schema ab.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1\textwidth]{Images/gesundheitsdb.pdf}
+\caption{Schema für Gesundheitsproblem: \texttt{injury} und
+\texttt{condition}, beide angebunden an \texttt{work\_item}.
+Eigene Darstellung.}
+\label{fig:schema-health-problem}
+\end{figure}
+
+
+\subsection{Diagnostik und Messung}
+\label{sec:schema-diagnostik}
+
+Aus Abschnitt~\ref{sec:diagnostik} ergeben sich vier Inhaltstypen,
+die hier zusammenhängend modelliert sind: qualitative Befunde,
+quantitative Messungen, periodische Selbstauskunft und ärztliche
+Diagnose. Ergänzend kommt der interne Codekatalog
+\texttt{sportmed\_concept} dazu, der die sportmedizinische
+Codierung trägt.
+
+Ein Befund (\texttt{finding}) hält eine qualitative Beobachtung
+fest: Schmerz, Schwellung, Bewegungseinschränkung. Er bekommt einen
+SNOMED-Code, eine optionale Lokalisation, eine Schweregradstufe und
+eine Freitextbeschreibung. Eine Diagnose (\texttt{diagnosis}) ist
+demgegenüber die fachliche Einordnung eines Gesundheitsproblems
+durch eine Ärztin oder einen Arzt
+(vgl.~Abschnitt~\ref{sec:diagnostik}). Die Tabelle \texttt{diagnosis} erlaubt
+Codierung in ICD-10, ICD-11 sowie ICPC-2. ICPC-2 ist dabei kein
+Ersatz für die ICD-Codierung, sondern ergänzt sie für den
+hausärztlich-erstversorgenden Kontext, in dem ein Spieler etwa beim
+Klubarzt oder bei einem niedergelassenen Allgemeinmediziner vorstellig
+wird. Die parallele Codierung in mehreren Systemen erlaubt es, dieselbe
+Diagnose sowohl in einem klinisch-spezialisierten als auch in einem
+hausärztlichen System eindeutig wiederzufinden.
+
+Quantitative Messungen sind zweistufig modelliert.
+\texttt{measurement} hält das Erfassungsereignis selbst, also den
+Namen des Tests und den Zeitpunkt. \texttt{measurement\_sample}
+trägt die einzelnen Messwerte mit Codierung, Einheit und Wert.
+Eine Tabelle pro Test wäre starr, weil Tests unterschiedlich viele
+Werte haben (ein Hop-Test drei Samples, eine Y-Balance acht). Mit
+der Aufteilung passen alle Tests in dieselbe Struktur, auch
+Wearable-Daten wie Herzfrequenz oder GPS-Werte.
+
+Bei der Codierung der Messwerte gab es eine Herausforderung. SNOMED CT deckt
+klinische Befunde ab, LOINC einige funktionelle Tests, aber
+sportmedizinische Konstrukte wie der Limb Symmetry Index, einzelne
+Hop-Test-Ratios oder Y-Balance-Distanzen sind in den großen
+Codesystemen nicht durchgängig erfasst. Die Lösung folgt dem
+FHIR-Coding-Pattern: \texttt{measurement\_sample} hat ein Tripel
+aus \texttt{concept\_system} (LOINC, SNOMED, sportmed),
+\texttt{concept\_code} und \texttt{concept\_display}. Damit kann
+derselbe Slot Werte aus drei Codesystemen aufnehmen.
+
+Für die sportmedizinischen Tests, die in LOINC und SNOMED fehlen,
+gibt es einen internen Katalog \texttt{sportmed\_concept}. Pro
+Eintrag stehen Code, Bezeichnung, Einheit nach UCUM, optional ein
+Referenzbereich und eine Quellenangabe. Über das \texttt{layer}-Feld
+lässt sich steuern, ob ein Code vereinsspezifisch
+(\texttt{club\_specific}), verbandsweit (\texttt{federation}) oder
+öffentlich kuratiert (\texttt{public\_library}) ist. Ein Wert in
+\texttt{measurement\_\allowbreak sample} mit \texttt{concept\_system = sportmed} verweist über den Code-String auf einen Eintrag in \texttt{sportmed\_\allowbreak concept}. Der Verweis ist kein Foreign Key, weil das Codesystem-Feld auch LOINC oder SNOMED tragen kann; in diesen Fällen gibt es keine korrespondierende interne Tabelle.
+
+Die Befüllung von \texttt{sportmed\_concept} ist ein laufender
+Pflegeprozess, kein einmaliger Setup-Schritt. Standardcodes für
+etablierte Tests wie Hop-Test, Y-Balance oder isokinetische
+Krafttests entstehen aus der Aufarbeitung der Clinical Practice
+Guidelines und Konsens-Dokumente und liegen auf der
+\texttt{public\_library}-Schicht. Vereinsspezifische Codes legen
+Vereinsmitarbeiter selbst an, etwa für eigene Trainings-Tests, die
+nicht in der Standardliteratur beschrieben sind. Auswertungen über
+Tests werden möglich, sobald derselbe Code mehrfach verwendet wird über Saisons im selben Verein wie auch zwischen mehreren Vereinen,
+sofern sie sich auf einen gemeinsamen Code einigen.
+
+Die tägliche Selbstauskunft (Schlafqualität, Müdigkeit,
+Muskelschmerz, Stress, Stimmung) liegt in einer eigenen Tabelle
+\texttt{wellness\_entry}. Sie unterscheidet sich strukturell von
+Befunden und Messungen, weil sie eine periodische Selbstauskunft mit
+festen Skalen ist (vgl.~Abschnitt~\ref{sec:wellness}).
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=1\textwidth]{Images/diagnosedb.pdf}
+\caption{Schema für Diagnostik und Messung mit sportmedizinischer
+Codierung: \texttt{diagnosis}, \texttt{finding}, \texttt{measurement}
+mit \texttt{measurement\_sample}, \texttt{wellness\_entry} und der
+interne Codekatalog \texttt{sportmed\_concept}. Eigene Darstellung.}
+\label{fig:schema-diagnostik}
+\end{figure}
+
+
+\subsection{Behandlung}
+\label{sec:schema-behandlung}
+
+Aus Abschnitt~\ref{sec:massnahmen} ergeben sich drei Arten von
+Maßnahmen mit unterschiedlichen Pflichtfeldern. Eine Medikation
+braucht ATC-Code, Dosis und Frequenz. Eine Impfung braucht ATC-Code
+und Dosisnummer ohne Frequenz. Eine Therapie braucht einen
+SNOMED-Procedure-Code, eine Dauer und die durchführende Rolle. Eine
+gemeinsame Tabelle würde diese Pflichtfelder zu nullable Spalten
+machen.
+
+Daher drei Tabellen: \texttt{treatment} für nicht-pharmakologische
+Maßnahmen, \texttt{medication} für medikamentöse Therapie,
+\texttt{vaccination} für Impfungen. Eine
+\texttt{treatment.\allowbreak category}-Spalte zur Klassifikation
+(konservativ, chirurgisch, manuelle Therapie) wurde überlegt, aber
+verworfen. Die SNOMED-CT-Procedure-Hierarchie liefert diese
+Information bereits über den Code.
+
+Wer eine Maßnahme verordnet oder durchführt, steht nicht in der
+inhaltlichen Tabelle, sondern am übergeordneten \texttt{work\_item}.
+Notizen liegen ebenfalls dort. Damit bleibt die Inhaltsschicht auf
+das fachlich Relevante reduziert: was wurde gegeben, in welcher
+Dosis, von wann bis wann.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=1\textwidth]{Images/treatdb.png}
+\caption{Schema für Behandlung: \texttt{treatment}, \texttt{medication}
+und \texttt{vaccination}. Eigene Darstellung.}
+\label{fig:schema-behandlung}
+\end{figure}
+
+
+\subsection{Return to Play}
+\label{sec:schema-rtp-prozess}
+
+Der RTP-Prozess (vgl.~Abschnitt~\ref{sec:rtp}) verlangt drei
+Strukturen im Schema: einen Phasenverlauf, kriterienbasierte
+Phasenfreigaben und wiederverwendbare Templates pro Diagnose.
+
+Der Phasenverlauf besteht aus mehreren \texttt{rtp\_phase}-Einträgen,
+die als Kinder unter dem Anlass-Work-Item hängen. Tests, Befunde und
+Maßnahmen einer Phase sind wiederum Kinder dieser Phase. Die
+zeitliche Reihenfolge und die Zuordnung zu einer Phase ergeben sich
+aus der Position im Baum, nicht aus expliziten Sortierfeldern.
+
+Der Übergang zwischen Phasen wird über \texttt{release\_decision}
+dokumentiert. Die Tabelle hält fest, von welcher Phase in welche
+andere gewechselt wurde, wer entschieden hat und welche Regel als
+Bezugspunkt galt. Wird eine Regelempfehlung übersteuert, trägt
+\texttt{override\_reason} die schriftliche Begründung. Eine
+geschlossene Liste vordefinierter Entscheidungsgründe wurde
+bewusst nicht aufgenommen, weil sie die Realität in der Praxis zu
+eng abbilden würde. Die Information liegt stattdessen in der
+Kombination aus Regelreferenz und Freitext.
+
+Standard-RTP-Verläufe pro Diagnose liegen in
+\texttt{phase\_template}. Ein Template enthält den Diagnose-Code,
+die Anzahl der Phasen und eine JSON-Beschreibung der Schritte mit
+Pflichttests und Übergangskriterien. Vereine können eigene
+Templates anlegen und wiederverwenden, etwa ein vereinsspezifisches
+Schulter-Reha-Template. Wie bei \texttt{sportmed\_\allowbreak concept} steuert
+ein \texttt{layer}-Feld, ob das Template öffentlich kuratiert,
+verbandsweit oder vereinsintern ist.
+
+
+Ein expliziter Teilnahmestatus mit eigener Tabelle wurde verworfen.
+Der aktuelle Stand eines Spielers ergibt sich aus dem laufenden
+RTP-Prozess: welche Phase aktiv ist, lässt sich aus dem zuletzt
+offenen \texttt{rtp\_phase}-Eintrag ablesen. Die Verfügbarkeit für
+ein bestimmtes Spiel ist eine Ableitung aus diesem Stand und muss
+nicht zusätzlich persistiert werden. Der Verzicht hält das Schema
+schlank und vermeidet Doppelungen zwischen einer Statustabelle und
+dem Phasenverlauf.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.6\textwidth]{Images/rtpdb.pdf}
+\caption{Schema für Return to Play: \texttt{rtp\_phase},
+\texttt{release\_decision} und \texttt{phase\_template}.
+Eigene Darstellung.}
+\label{fig:schema-rtp-prozess}
+\end{figure}
+
+
+
+\subsection{Regelausgaben}
+\label{sec:schema-rule-alerts}
+
+Das Ruleset prüft laufend Werte gegen hinterlegte Schwellen. Die
+meisten Auswertungen sind reaktiv und brauchen keine Persistenz: ob
+ein Spieler heute trainieren darf oder welcher Test als nächster
+fällig ist, wird bei Bedarf berechnet, nicht gespeichert.
+
+Drei Arten von Ergebnissen sind allerdings aktionspflichtig und
+müssen für die spätere Nachvollziehbarkeit erhalten bleiben.
+Frühwarnungen, etwa ein steigender Acute:\allowbreak Chronic Workload Ratio
+über mehrere Trainingstage \citep{Windt2017}. Eskalationen, wenn eine Schwelle eine
+ärztliche Beurteilung erfordert. Marker für mögliche
+Wiederverletzungen, wenn eine Verletzung zeitlich nahe an einer
+abgeschlossenen Vorgeschichte liegt.
+
+Diese drei Fälle landen in \texttt{rule\_\allowbreak alert}, mit Alert-Typ,
+Klartext-Nachricht, Regelreferenz und Quellenangabe. Sobald eine
+Rolle den Alert zur Kenntnis nimmt, werden \texttt{acknowledged\_\allowbreak at}
+und \texttt{acknowledged\_\allowbreak by\_\allowbreak role} gesetzt. Damit gibt es eine prüfbare Spur, wer wann welche Regelausgabe wahrgenommen hat.
+
+Andere Regelausgaben, etwa der heutige Trainingsstatus, werden
+nicht persistiert. Das hält die Datenbank frei von Zwischenständen,
+die das Ruleset jederzeit neu berechnen kann.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.45\textwidth]{Images/ruledb.pdf}
+\caption{Schema für persistierte Regelausgaben: die Tabelle
+\texttt{rule\_alert} mit drei Alert-Typen, angebunden an
+\texttt{work\_item}. Eigene Darstellung.}
+\label{fig:schema-rule-alerts}
+\end{figure}
+
+\subsection{Übergang zum Ruleset}
+\label{sec:schema-trennung}
+
+Eine Designentscheidung läuft quer durch das ganze Schema:
+Patientendaten und Stammdaten der Codesysteme leben in der
+Datenbank, das Regelwerk und die zugrundeliegenden Quellen liegen
+extern als YAML-Konfiguration.
+
+Beim Wechsel des Rulesets, etwa bei einem Vereinswechsel oder einer
+geänderten Studienlage, ändert sich keine Tabelle und kein
+Datensatz. Die Datenbank referenziert das Ruleset nur über
+String-Schlüssel (\texttt{source\_rule\_key}, \texttt{rule\_key}),
+nicht über Foreign Keys. Eine \texttt{rule}- oder
+\texttt{source}-Tabelle existiert daher nicht. Persistiert wird
+ausschließlich, was eine Rolle im Verein wahrnehmen muss, also die
+Inhalte aus \texttt{rule\_alert}.
+
+Wie das Ruleset selbst aufgebaut ist, beschreibt
+Abschnitt~\ref{sec:ergebnis-ruleset}.
+
+Zur vollständigen Übersicht, das ganze Schema:
+\subsection{Gesamtschema}
+\label{sec:schema-gesamt-section}
+\begin{landscape}
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth, height=0.85\textheight, keepaspectratio]{Images/gesamtdb.png}
+\caption{Gesamtschema mit allen 16 Tabellen. Verlaufsobjekte ergeben
+sich aus der \texttt{work\_item}-Hierarchie und sind nicht als
+eigene Tabellen abgebildet. Eigene Darstellung.}
+\label{fig:schema-gesamt}
+\end{figure}
+\end{landscape}
+
+
+
+% =====================================================================
+% Abschnitt 7.3: Ruleset (v8)
+%
+% Anschluss an Schema-Section 7.2; baut die fachliche Auswertungsschicht
+% konzeptionell auf. Roter Faden: erst was es ist (Grundprinzipien),
+% dann was es leistet (Aufgaben), dann wie es im Schema lebt, dann
+% wie es gepflegt wird, am Ende kurz die Datenqualitäts-Voraussetzung.
+% =====================================================================
+
+% =====================================================================
+% Abschnitt 7.3: Ruleset
+%
+% Aufbau:
+%   - Einleitung mit Konstruktionsziel und Niveau-Spektrum
+%   - Was das Ruleset leistet
+%   - Aufbau einer Regel mit Beispiel
+%   - Drei Schichten der Wissensbasis
+%   - Wirkungsebenen
+%   - Anwendung im Niveau-Spektrum (NEU)
+%   - Konstruktionsprinzipien
+%   - Zusammenspiel mit dem Schema
+%   - Pflege, Datenqualität, Grenzen + Übergang zur Standardisierung
+% =====================================================================
+
+% =====================================================================
+% Abschnitt 7.3: Ruleset
+%
+% Aufbau:
+%   - Einleitung mit Konstruktionsziel und Niveau-Spektrum
+%   - Was das Ruleset leistet
+%   - Aufbau einer Regel mit Beispiel
+%   - Drei Schichten der Wissensbasis
+%   - Adressaten
+%   - Anwendung im Niveau-Spektrum (NEU)
+%   - Konstruktionsprinzipien
+%   - Zusammenspiel mit dem Schema
+%   - Pflege, Datenqualität, Grenzen + Übergang zur Standardisierung
+% =====================================================================
+
+\section{Ruleset}
+\label{sec:ergebnis-ruleset}
+
+Das in Abschnitt~\ref{sec:ergebnis-schema} entwickelte Schema bildet
+ab, was im Verein passiert ist. Verletzungen, Befunde, Messungen,
+Phasen, Behandlungen liegen strukturiert vor. Was sich aus diesen
+Daten praktisch ergibt, ist damit aber noch nicht beantwortet. Ob
+ein Spieler bereit ist für die nächste Trainingsstufe, ob ein
+absinkender Wellness-Trend früh zur Vorsicht mahnt, ob eine erneute
+Verletzung im Risikofenster auftritt, all diese Beurteilungen
+brauchen Regeln, mit denen die erfassten Daten ausgewertet werden.
+
+Das Ruleset ist diese Auswertungsschicht. Es adressiert die
+Anforderungen A.4 zur Entscheidungsunterstützung, B.3.1 bis B.3.3
+zur Rehabilitation und zum Return to Play sowie B.5.2 zur Einbindung
+psychologischer Bereitschaft in Freigabeentscheidungen. Konstruiert
+werden in diesem Abschnitt die Funktionen des Rulesets, sein
+struktureller Aufbau, das Zusammenspiel mit dem Schema sowie ein
+Pflegemodell. Den Fokus bildet der professionelle Fußball; eine
+Reflexion zur Übertragbarkeit auf andere Anwendungskontexte schließt
+den Abschnitt ab.
+
+
+\subsection{Was das Ruleset leistet}
+\label{sec:rs-aufgabe}
+
+Das Ruleset hat fünf Funktionen, die in der Vereinspraxis wirken.
+Es \emph{erinnert} an fällige Tests und anstehende Phasenübergänge. Es \emph{schlägt vor}, etwa eine
+Freigabe der nächsten Trainingsstufe oder eine Belastungsanpassung.
+Es \emph{warnt} vor Mustern, die im Tagesgeschäft untergehen würden,
+etwa einen über drei Tage absinkenden Wellness-Score oder eine
+Wiederverletzung im Risikofenster. Es \emph{dokumentiert}, indem
+jede Entscheidung mit Begründung festgehalten wird und jede
+Übersteuerung einer Empfehlung mit Pflichttext zur Begründung
+versehen ist. Und es \emph{erklärt}, weil zu jeder Empfehlung
+sichtbar bleibt, woher sie stammt: aus einer Studie, einem
+Konsens-Dokument oder einer vereinsinternen Festlegung.
+Tabelle~\ref{tab:rs-aufgaben} fasst die fünf Funktionen zusammen.
+
+\begin{table}[ht]
+\centering
+\caption{Fünf Funktionen des Rulesets im Vereinsalltag.}
+\label{tab:rs-aufgaben}
+\begin{tabularx}{\textwidth}{l X}
+\toprule
+\textbf{Funktion} & \textbf{Wirkung} \\
+\midrule
+Erinnern & Pflichttests an Phasenübergängen, fällige Re-Untersuchungen, anstehende Wellness-Eingaben \\
+Vorschlagen & Freigabe der nächsten Trainingsstufe, Belastungsanpassung, Behandlungswechsel \\
+Warnen & Frühwarnungen aus Wellness-Trends, Trainingslast-Verläufen, Wiederverletzungs-Mustern \\
+Dokumentieren & Jede Entscheidung mit Begründung, jede Übersteuerung mit Pflichtfreitext \\
+Erklären & Bei jeder Empfehlung sichtbar machen, woher sie stammt \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Was die fünf Funktionen im Vereinsalltag bewirken, lässt sich an
+mehreren Punkten festmachen. Behandlungs- und Steuerungswissen, das
+sonst in Köpfen einzelner Mitarbeiter liegt, wird explizit gemacht
+und bleibt im Verein, auch wenn Personal wechselt. Mehrere Behandler
+arbeiten auf gleicher Grundlage. Frühwarnungen werden hörbar, die
+sonst untergehen würden. Über mehrere Saisons hinweg entsteht ein
+strukturiertes Vereinsgedächtnis: welcher Spieler hatte wann
+welche Verletzung, wie verlief die Reha, welche Schwellen galten zu
+welcher Zeit. Die Empfehlungen des Rulesets sind sportlicher
+Natur, nicht medizinische Diagnosen. Eine
+Phasenfreigabe wird als Freigabe der nächsten Trainingsstufe
+formuliert, nicht als ärztliches Urteil. Damit bleibt die ärztliche
+Letztverantwortung unangetastet, und das System bewegt sich
+strukturell außerhalb der Anforderungen an ein Medizinprodukt.
+
+
+\subsection{Aufbau einer einzelnen Regel}
+\label{sec:rs-regel}
+
+Eine Regel ist im Kern eine Logik, die wissenschaftliche
+Schwellenwerte oder Erfahrungswerte gegen die erfassten Daten prüft
+und daraus eine sportliche Aussage ableitet. Sie besteht aus fünf
+Teilen, die zusammen sicherstellen, dass sie eindeutig auswertbar
+und nachvollziehbar verankert ist. Der \emph{Anwendungsbereich}
+legt fest, auf welche Verletzung oder welche Phase sie wirkt. Die
+\emph{Bedingung} formuliert die Logik: welche Schwellenwerte,
+Mindestanzahlen oder Zeitfenster vorliegen müssen, damit die Regel
+greift. Die \emph{Konsequenz} bestimmt, was passiert, wenn die
+Bedingung erfüllt ist: ein Vorschlag, eine Warnung, ein berechneter
+Wert. Die \emph{Quelle} verankert die Regel in einem Konsens-Dokument,
+einer Studie oder in der Vereinspraxis. Die
+\emph{Lebenszyklus-Information} schließlich enthält Versionsnummer
+und Aktivierungsstatus.
+
+Listing~\ref{lst:beispielregel} zeigt eine Regel für die Freigabe
+der nächsten Trainingsstufe in der Hamstring-Rehabilitation, formuliert
+nach dem Heiderscheit-Protokoll \citep{Heiderscheit2010}. Sie greift,
+sobald für einen Spieler ein schmerzfreies Gehen festgestellt, die
+volle Beweglichkeit dokumentiert und ein Limb Symmetry Index von
+mindestens 70\,\% gemessen wurde.
+
+\begin{lstlisting}[style=yamlstyle, caption={Beispielregel für die Freigabe der zweiten Trainingsstufe in der Hamstring-Rehabilitation. Regeln dieser Form werden als YAML-Datei im Ruleset-Verzeichnis abgelegt.}, label={lst:beispielregel}]
+rule_key: hamstring.progression.phase_i_to_ii
+display_name: "Hamstring Stufe I -> II"
+type: progression
+layer: validated
+version: 1
+active: true
+
+applies_to:
+  diagnosis_codes:
+    - { system: icd11, code: "NB52.5" }
+    - { system: snomed, code: "202883007" }
+
+trigger:
+  on_create_or_update:
+    - finding
+    - measurement_sample
+
+context:
+  scope: active_phase_subtree
+  requires_phase: 1
+
+conditions:
+  all_of:
+    - type: finding
+      concept: { system: snomed, code: "snomed:pain-free-walking" }
+      severity: none
+    - type: finding
+      concept: { system: snomed, code: "snomed:rom-full" }
+      severity: none
+    - type: measurement_sample
+      concept: { system: sportmed, code: "sportmed:hop-lsi-pct" }
+      op: ">="
+      value: 70
+
+consequence:
+  type: suggest_phase_transition
+  to_phase: 2
+  message_template: "Freigabe Stufe II vorgeschlagen. LSI {lsi}%, schmerzfreies Gehen, volle Beweglichkeit."
+
+provenance:
+  source_citation: "Heiderscheit et al. 2010"
+  source_url: "https://doi.org/10.2519/jospt.2010.3047"
+  evidence_layer: validated
+\end{lstlisting}
+
+Greift die Regel, schlägt das System die Freigabe der zweiten
+Trainingsstufe vor; die Quelle ist sichtbar, die Schwellenwerte
+sind transparent, die Bedingung lässt sich Schritt für Schritt
+nachvollziehen. Akzeptiert oder übersteuert die zuständige Rolle
+den Vorschlag, geht das Ergebnis ins Schema, konkret in
+\texttt{release\_decision} mit Verweis auf den \texttt{rule\_key}
+und im Fall einer Übersteuerung mit schriftlicher Begründung in
+\texttt{override\_reason}. Die Regel ist eine direkte Umsetzung der
+von Heiderscheit et al.~2010 publizierten Übergangskriterien und
+damit ein Beleg, dass eine konkrete Konsens-Studie ohne
+strukturellen Bruch in das Modell überführt werden kann.
+
+
+\subsection{Drei Schichten der Wissensbasis}
+\label{sec:rs-layer}
+
+Sportmedizinisches und sportwissenschaftliches Wissen liegt in
+unterschiedlicher Verlässlichkeit vor. Manche Aussagen sind durch
+internationale Konsens-Dokumente abgesichert, andere stützen sich
+auf einzelne Studien, wieder andere beruhen auf der internen
+Erfahrung eines Vereins. Statt diese Heterogenität zu kaschieren,
+macht das Ruleset sie sichtbar und ordnet jede Regel einer von drei
+Schichten zu.
+
+Auf der \emph{validierten Schicht} liegen Regeln, deren Schwellen
+aus Konsens-Dokumenten, Meta-Analysen oder Clinical Practice
+Guidelines stammen. Beispiele sind der Bern-Konsens für
+Return-to-Play \citep{Ardern2016}, das Heiderscheit-Protokoll für
+Hamstring-Rehabilitation \citep{Heiderscheit2010}, die OSTRC-Methodik
+für Beschwerde-Tracking \citep{Clarsen2014} sowie die
+JOSPT/APTA-Guidelines für Knie- und Sprunggelenk-Rehabilitation.
+Eine Regel auf dieser Schicht ist breit konsentiert und hat eine
+zitierfähige Quelle mit hoher Evidenzdichte.
+
+Die \emph{studienbasierte Schicht} nimmt Regeln auf, die aus
+einzelnen Studien oder Kohortenuntersuchungen stammen und noch
+nicht den Status eines breiten Konsens erreicht haben. Hierzu zählt
+etwa die Reinjury-Quote nach Kreuzbandrekonstruktion bei vorzeitiger
+Freigabe \citep{Mitchell2024} oder Schwellenwerte für
+Trainingslast-Verläufe. Eine Regel auf dieser Schicht ist gestützt,
+aber noch nicht universell anerkannt.
+
+Die \emph{vereinseigene Schicht} nimmt das Wissen auf, das ein
+Verein selbst formuliert hat: eigene Trainings-Tests, eigene
+Belastungsschwellen, eigene Wiedereinstiegs-Pfade. Es gibt keine
+externe Quelle, sondern nur die Vereinspraxis. Diese Schicht ist
+die anpassungsfähigste; jeder Verein gestaltet sie nach seinen
+Bedürfnissen.
+
+Die drei Schichten stehen nicht in Konkurrenz. Sie ergänzen sich,
+weil sie Wissen unterschiedlicher Verlässlichkeit aufnehmen, ohne
+dass eine Schicht eine andere ersetzt oder verdrängt.
+Tabelle~\ref{tab:rs-layer} fasst sie zusammen.
+
+\begin{table}[ht]
+\centering
+\caption{Drei Schichten der Wissensbasis nach Quellenart.}
+\label{tab:rs-layer}
+\begin{tabularx}{\textwidth}{l X X}
+\toprule
+\textbf{Schicht} & \textbf{Quellenart} & \textbf{Beispiele} \\
+\midrule
+Validiert & Konsens-Dokument, Meta-Analyse, Narrative Review, Clinical Practice Guideline & Bern-Konsens 2016, Heiderscheit 2010, OSTRC 2014, JOSPT-CPGs, Dixon et al.~2026 \\
+Studienbasiert & Einzelstudie, Kohortenuntersuchung, Expertenmeinung & Mitchell und Cohen 2024, ACWR-Schwellen \citep{Gabbett2016, Impellizzeri2019}, Hamstring-RTP-Kriterien \citep{Perna2024} \\
+Vereinseigen & interne Vereinspraxis, eigene Festlegung & vereinsinterne Tests, lokale Schwellen \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Im Rahmen dieser Arbeit wird die validierte und die studienbasierte
+Schicht mit einem initialen Beispielkatalog befüllt, der sich an den
+in den vorangegangenen Kapiteln (Stand der Forschung sowie
+Modell, Kapitel~\ref{chap:modell}) herangezogenen Konsens-Dokumenten
+und Schlüsselstudien orientiert.
+Die vereinseigene Schicht bleibt strukturell vorgesehen, aber
+inhaltlich offen; sie wird vom anwendenden Verein selbst gepflegt.
+
+
+\subsection{Adressaten}
+\label{sec:rs-adressaten}
+
+Die Schichten der Wissensbasis beantworten, woher eine Regel kommt.
+Davon getrennt ist die Frage, an wen sich ihre Ausgabe richtet. Eine
+einzelne Studie wirkt im Vereinsalltag selten nur auf eine Person;
+ihre Aussagen werden an unterschiedliche Rollen weitergegeben, die
+darauf jeweils anders reagieren. Die sportmedizinische Literatur
+verweist ausdrücklich auf die Bedeutung gemeinsamer
+Entscheidungsfindung (\emph{shared decision-making}) zwischen
+ärztlicher Rolle, Athletiktrainer:in, sportlicher Leitung und
+Spieler:in im RTP-Prozess \citep{Dixon2026, Ardern2016, Bolling2025}.
+
+Eine Regel zur Phasenfreigabe richtet sich primär an die ärztliche
+Rolle, weil dort die Letztverantwortung für die Freigabe liegt. Eine
+Regel zur Übungsprogression in einer aktiven Reha-Phase spricht den
+Physiotherapeuten an, der die Reha-Übungen anpasst. Eine Regel zur
+Belastungsanpassung adressiert den Athletiktrainer. Eine Wellness-Eingabeerinnerung geht an den Spieler selbst. Dieselbe
+Studie kann dabei für mehrere Rollen gleichzeitig relevant sein:
+Heiderscheits Phasen-Übergangskriterien sind eine Empfehlung an den
+Mannschaftsarzt, der die Freigabe entscheidet, und gleichzeitig eine
+Information an den Physiotherapeuten, der weiß, welche Übungen in
+der nächsten Phase anstehen, und an den Spieler, der versteht, woran
+sein Wiedereinstieg geknüpft ist.
+
+Welche Rollen eine Empfehlung erreicht, ergibt sich nicht aus dem
+Ruleset selbst, sondern aus dem Berechtigungsmodell des Vereins
+(vgl.~Abschnitt~\ref{sec:berechtigungen}) und aus der Art der Konsequenz. Damit ist sichergestellt, dass medizinische Detailinformation
+auf die ärztliche und physiotherapeutische Rolle beschränkt bleibt,
+während aggregierte Indikatoren wie Spielverfügbarkeit oder
+Reha-Auslastung an Trainerstab und Vereinsführung gehen können, ohne
+Befunde einzelner Spieler offenzulegen.
+
+
+\subsection{Konstruktionsprinzipien}
+\label{sec:rs-prinzipien}
+
+Vier Prinzipien tragen den Aufbau des Rulesets. Sie sind die
+Antworten auf die Frage, warum es so konstruiert ist, wie es ist.
+
+Erstens lebt das Ruleset \emph{außerhalb der Datenbank}. Während
+das Schema über Jahre stabil bleibt, ändert sich das Regelwerk mit
+jeder neuen Studie und mit jeder vereinsinternen Anpassung. Beide
+sind deshalb auch technisch unterschiedlich aufgehängt. Das Schema
+liegt in der Datenbank, das Ruleset in einer extern gepflegten,
+versionierten Konfiguration. Die Datenbank kennt das Ruleset nur
+über Stringschlüssel (\texttt{source\_rule\_key},
+\texttt{rule\_key}), nicht über Fremdschlüssel; eine \texttt{rule}-
+oder \texttt{source}-Tabelle gibt es im Schema bewusst nicht. Diese
+Trennung folgt dem in der Software-Architektur etablierten Muster
+der Mechanism-Policy-Separation \citep{Levin1975}.
+
+Zweitens arbeitet das Ruleset \emph{reaktiv und mit ausgewählter
+Speicherung}. Die meisten Auswertungen werden bei Bedarf neu
+berechnet, ohne dass ein Datenbankeintrag entsteht. Ob ein Spieler
+heute trainieren darf, welcher Test als nächster fällig ist, welche
+Phase aktiv ist, wird im Moment der Anzeige aus den Daten
+abgeleitet. Nur drei Arten von Regelausgaben sind aktionspflichtig
+und werden dauerhaft gespeichert: Frühwarnungen, Eskalationen an
+die ärztliche Beurteilung und Marker für mögliche
+Wiederverletzungen. Diese drei Fälle landen in der Tabelle
+\texttt{rule\_alert} aus Abschnitt~\ref{sec:schema-rule-alerts}.
+
+Wie das praktisch aussieht, lässt sich an einem Mini-Beispiel
+nachvollziehen. Gibt ein Spieler abends seinen Wellness-Score ein,
+prüft die Regel-Engine im Hintergrund mehrere Bedingungen. Bleibt
+der Wert im normalen Bereich, geschieht in der Datenbank nichts;
+die Auswertung verschwindet ohne Spur. Fällt der Wert hingegen über
+drei Tage hinweg unter eine Schwelle, entsteht ein Eintrag in
+\texttt{rule\_alert}, der die Beobachtung dauerhaft sichtbar macht.
+
+Drittens trägt jede Regel ihre \emph{Quelle} mit. Die Quellenangabe
+ist Pflicht, nicht Bonus. Jeder daraus erzeugte Alert führt diese
+Quelle in einem Stringfeld mit. Bei jeder Empfehlung lässt sich
+nachvollziehen, auf welche Studie oder welches Konsens-Dokument sie
+zurückgeht. Empfehlungen ohne Herkunftsnachweis sind im Modell
+nicht vorgesehen.
+
+Viertens sind \emph{Konsequenzen Vorschläge, keine Sperren}. Die
+fachliche Letztverantwortung verbleibt bei der zuständigen
+medizinischen Rolle. Übersteuert eine Rolle einen Vorschlag, wird
+das im Schema dokumentiert. Sportmedizinische und
+sportwissenschaftliche Entscheidungen lassen sich nicht
+vollständig in Schwellenwerten erfassen. Das Ruleset unterstützt
+die Beurteilung, aber ersetzt sie nicht.
+
+
+\subsection{Zusammenspiel mit dem Schema}
+\label{sec:rs-zusammenspiel}
+
+Das Ruleset und die Datenbank kommunizieren über zwei abgegrenzte
+Kanäle. Wird eine Regel ausgewertet, liest die Engine
+aus der Eltern-Kind-Hierarchie der \texttt{work\_item} eines
+Spielers und sieht damit alle Inhalte, die zu einem Anlass gehören:
+Befunde, Messungen, Wellness-Einträge, Phasen, Behandlungen. Über
+\texttt{measurement\_sample} greift sie auf einzelne Messwerte zu;
+über \texttt{sportmed\_concept} auf interne Sportmed-Codes; über
+\texttt{diagnosis} auf die ärztliche Einordnung.
+
+Hat eine Regel eine aktionspflichtige Konsequenz, schreibt die
+Engine einen Datensatz in \texttt{rule\_alert}, mit Alert-Typ,
+Klartext-Nachricht, \texttt{rule\_key} und Quellenangabe. Erzeugt
+die Regel ein Folge-Work-Item, etwa einen vorgeschlagenen
+Test-Slot, trägt das neue Item den \texttt{source\_rule\_key} und
+ist damit als Regel-Erzeugnis auditierbar. Andere Schreibvorgänge
+gibt es nicht. Das Ruleset selbst lebt extern; die Datenbank
+speichert nur, was im Verein geschehen ist.
+Abbildung~\ref{fig:rs-zusammenspiel} stellt den Lese- und
+Schreibkanal im Überblick dar.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.85\textwidth]{Images/rulesetzusammen.png}
+\caption{Zusammenspiel zwischen Ruleset und Datenbank. Die Engine
+liest aus dem Anlass-Baum, schreibt nur in \texttt{rule\_alert} und
+gegebenenfalls in \texttt{work\_item.source\_rule\_key}. Eigene
+Darstellung.}
+\label{fig:rs-zusammenspiel}
+\end{figure}
+
+Bleibt das Verhältnis zwischen dem Ruleset und der Tabelle
+\texttt{phase\_template} aus Abschnitt~\ref{sec:schema-rtp-prozess}. Beide enthalten Wissen zu
+Reha-Verläufen, aber unterschiedlicher Art. \texttt{phase\_template}
+trägt die strukturelle Vorlage einer Diagnose: welche Phasen,
+welche Tests pro Phase, welche Reihenfolge. Diese Information
+ändert sich selten und liegt deshalb als Stammdaten in der
+Datenbank. Das Ruleset trägt die Übergangs-Logik: unter welchen
+Bedingungen darf eine Phase abgeschlossen werden. Diese Information
+ändert sich mit jeder neuen Studie und liegt in der extern
+gepflegten Konfiguration. Beide ergänzen sich, ohne sich zu
+überschneiden.
+
+
+\subsection{Versionierung und Datenqualität}
+\label{sec:rs-pflege}
+
+Ein Ruleset ist kein einmal entwickeltes Software-Produkt, sondern
+ein lebendiges Dokument, das sich mit der Studienlage und der
+Vereinspraxis weiterentwickelt. Damit diese Weiterentwicklung
+strukturiert geschehen kann, führt jede Regel eine Versionsnummer
+mit. Ändert sich eine Schwelle oder eine Bedingung, entsteht eine
+neue Version. Laufende Behandlungen, die unter Version 1 begonnen
+haben, laufen unter Version 1 weiter, auch wenn Version 2 inzwischen
+aktiv ist. Damit bleibt eine bestehende Behandlung intern
+konsistent, und im Audit-Trail ist nachvollziehbar, welche Version
+zum Entscheidungszeitpunkt galt.
+
+Die Wirksamkeit des Rulesets hängt zudem an einer Voraussetzung,
+die das Ruleset selbst nicht herstellen kann: an der Qualität der
+zugrunde liegenden Daten. Eine Frühwarnung aus Wellness-Daten setzt
+voraus, dass diese Daten regelmäßig eingegeben werden; eine
+Freigabe der nächsten Trainingsstufe setzt voraus, dass die
+Pflichttests durchgeführt und mit den passenden Codes hinterlegt
+wurden. Werden Eingaben unregelmäßig gepflegt, bleiben die
+abhängigen Auswertungen lückenhaft. Die Pflegedisziplin der
+Datenerfassung ist eine organisatorische Voraussetzung, die das
+Konzept einfordert, aber nicht ersetzt.
+
+Über diese Voraussetzung hinaus bleiben zwei Grenzen offen, die im
+Diskussionsteil aufgegriffen werden. Erstens ist die institutionelle
+Trägerschaft der validierten Schicht heute nicht etabliert; im
+Rahmen dieser Arbeit wird ein initialer Beispielkatalog erstellt,
+die langfristige Pflege müsste durch eine Forschungsinitiative oder
+einen Verband übernommen werden. Zweitens stehen einzelne in der
+Sportmedizin verwendete Indikatoren in fortlaufender methodischer
+Diskussion, etwa der Acute-to-Chronic Workload Ratio. Eine Regel
+auf dieser Basis ist verwendbar, gehört aber transparent in die
+studienbasierte Schicht.
+
+\subsection{Reflexion zur Übertragbarkeit}
+\label{sec:rs-reflexion}
+
+Das in den vorangegangenen Abschnitten beschriebene Ruleset wurde
+für den professionellen Fußball entwickelt. Im Verlauf der
+Konstruktion stellte sich allerdings eine Frage: Sollte ein solches
+Regelwerk nicht aus der vorhandenen sportmedizinischen Literatur
+gespeist werden, aus dem Bern-Konsens, dem Heiderscheit-Protokoll,
+den JOSPT-Guidelines und den einschlägigen Studien zu Wellness und
+Trainingslast?
+
+Bei näherem Hinsehen zeigte sich, dass diese Annahme zu kurz greift.
+Profivereine arbeiten in der Praxis nicht primär literaturbasiert.
+Ihre Mannschaftsärzte, Athletiktrainer und Sportwissenschaftler
+bringen über Jahre erprobte Schwellen und Rehabilitations-Pfade mit,
+die zwar oft historisch auf Konsens-Dokumenten ruhen, aber im Verein
+eigenständig kalibriert wurden. Der Inhalt der Regeln ist im Profi
+bereits vorhanden; was fehlt, ist die strukturierte Dokumentation,
+die Konsistenz zwischen Behandlern und der Audit-Trail bei
+rechtlichen Fragen. Das Ruleset wirkt hier vor allem als
+strukturierendes Werkzeug.
+
+Die eigentliche inhaltliche Lücke liegt anderswo. In Vereinen ohne
+Mannschaftsarzt, ohne hauptamtliche Sportwissenschaft, mit
+ehrenamtlichem Trainer ohne sportmedizinische Spezialausbildung,
+fehlt nicht die Dokumentation, sondern das Wissen selbst. Hier wäre
+ein Ruleset, das aus der validierten Schicht der Konsens-Dokumente
+und der studienbasierten Schicht aktueller Forschung gespeist wird,
+ein Anleitungs-Werkzeug. Es würde verfügbar machen, was im Verein
+selbst nicht vorliegt. Dasselbe gilt für andere Sportarten, deren
+sportmedizinische Wissensbasis weniger dicht ist als die des
+Fußballs.
+
+Aus dieser Beobachtung ergibt sich eine Aussage, die über das
+ursprüngliche Konstruktionsziel hinausreicht. Schema und Architektur
+des Rulesets bleiben über Profibereich, Amateurbereich und andere
+Sportarten identisch; was sich verschiebt, sind die inhaltliche
+Befüllung und der Wirkungsschwerpunkt. Im Profi überwiegt die
+strukturierende Wirkung, weil das fachliche Wissen vor Ort
+vorhanden ist. Im Amateur- und Breitensportbereich überwiegt die
+anleitende Wirkung, weil die wissenschaftliche Basis dort einen Mehrwert liefert. Die drei Schichten der Wissensbasis aus
+Abschnitt~\ref{sec:rs-layer} sind die Mechanik, mit der diese
+Verschiebung sichtbar bleibt.
+
+Eine vertiefte Diskussion dieser Übertragbarkeit, einschließlich
+der Frage, in welchen Anwendungskontexten das Konzept den größten
+Nutzen entfaltet, findet sich im Diskussionsteil dieser Arbeit.
+
+\medskip
+
+Mit dem Aufgabenkatalog, der Anatomie einer Regel, dem
+Drei-Schichten-Modell, den Adressaten der Regelausgaben, den
+Konstruktionsprinzipien sowie dem Pflegemodell ist die zweite
+Komponente des Artefakts gesetzt. Sie ergänzt das Datenmodell aus
+Abschnitt~\ref{sec:ergebnis-schema} zu einem Konstruktionsergebnis,
+das im professionellen Fußball seinen Fokus hat, in seiner
+Architektur aber auch über diesen Fokus hinaus trägt.
+
+Eine Voraussetzung für das Zusammenspiel zwischen Schema und
+Ruleset ist eine konsistente Codierung der erfassten Daten. Damit
+eine Regel einen Hop-Test eindeutig identifizieren kann, muss
+derselbe Code bei der Erfassung verwendet werden, den die Regel in
+ihrer Bedingung referenziert. Wie diese Standardisierung über
+LOINC, SNOMED CT, ATC und das interne sportmedizinische Codesystem
+geleistet wird, beschreibt der folgende Abschnitt.
+
+% =====================================================================
+% Abschnitt 7.4: Standardisierung
+%
+% Aufbau (umstrukturiert auf zwei Bereiche statt drei Ebenen):
+%   - Einleitung
+%   - 7.4.1 Anwendung etablierter Standards (Codesysteme + FHIR)
+%   - 7.4.2 Konstruktion eines sportmedizinischen Profils
+%
+% Stil: keine em-dashes, keine Drei-Ebenen-Schablone, klare Aufteilung
+% in angewandt vs. konstruiert.
+% =====================================================================
+
+\section{Standardisierung}
+\label{sec:ergebnis-standards}
+
+Das in den vorangegangenen Abschnitten beschriebene Datenmodell und
+das Ruleset entstehen nicht in einem leeren Raum. eHealth-Anwendungen
+arbeiten mit einer reifen Standardisierungspraxis, die Codesysteme,
+Datenformate und Profile bereitstellt. Die vorliegende Arbeit setzt
+auf dieser Praxis auf und ergänzt sie an den Stellen, an denen
+sportmedizinische Konstrukte in den vorhandenen Standards nicht
+abgebildet sind.
+
+Adressiert werden in diesem Abschnitt die Anforderungen A.5 zur
+elektronischen Kommunikation und Konnektivität sowie B.7.1 und B.7.2
+zur rollen- und adressatengerechten Informationsbereitstellung. Die
+Standardisierungs-Strategie unterscheidet zwei Bereiche: die
+\emph{Anwendung} etablierter Standards und die \emph{Konstruktion}
+eines sportmedizinischen Profils. Damit wird der wissenschaftliche
+Beitrag der Arbeit präzise verortbar. Was an Codesystemen und
+Datenformaten verfügbar ist, wird übernommen; was darüber hinaus für
+die sportmedizinische Domäne gebraucht wird, wird konstruiert.
+
+
+\subsection{Anwendung etablierter Standards}
+\label{sec:std-anwendung}
+
+In zwei Schritten setzt das Modell auf vorhandene Standards auf:
+zuerst auf etablierten Codesystemen für die Inhalte, dann auf FHIR
+R4 mit der International-Patient-Summary-Profilfamilie für die
+strukturelle Form der Einträge.
+
+\paragraph{Codesysteme.} Jedes Inhaltsobjekt im Schema trägt einen
+Codesystem-Anker. Die Auswahl folgt der in der medizinischen
+Informatik etablierten Praxis: SNOMED CT für klinische Befunde und
+Procedures, ICD-10 und ICD-11 sowie ICPC-2 für Diagnosen, ATC für
+Medikamente und Impfungen, LOINC für quantitative Tests und
+Messwerte, UCUM für Einheiten. Tabelle~\ref{tab:std-codesysteme}
+ordnet die Codesysteme den Inhaltsobjekten zu.
+
+\begin{table}[ht]
+\centering
+\caption{Codesystem-Anker pro Inhaltstyp.}
+\label{tab:std-codesysteme}
+\begin{tabularx}{\textwidth}{l X}
+\toprule
+\textbf{Inhaltsobjekt} & \textbf{Codesystem} \\
+\midrule
+\texttt{injury}              & SNOMED CT, optional ICD-11 \\
+\texttt{condition}           & SNOMED CT, optional ICD-11 \\
+\texttt{diagnosis}           & ICD-10, ICD-11, ICPC-2 (parallel) \\
+\texttt{finding}             & SNOMED CT \\
+\texttt{treatment}           & SNOMED CT (Procedure-Hierarchie) \\
+\texttt{medication}          & ATC \\
+\texttt{vaccination}         & ATC \\
+\texttt{measurement\_sample} & LOINC, SNOMED, sportmed (über \texttt{concept\_system}) \\
+\texttt{sportmed\_concept}   & internes Codesystem für sportmedizinische Konstrukte \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Die Tabelle zeigt eine Lücke: Sportmedizinische Konstrukte wie der
+Limb Symmetry Index, der OSTRC-H-Score \citep{Clarsen2014} oder
+Y-Balance-Reach-Distanzen sind in LOINC und SNOMED nicht
+durchgängig erfasst. Für diese Fälle führt das Modell ein internes
+\texttt{sportmed}-Codesystem, das im Schema über
+\texttt{concept\_system} aktiviert wird. Damit bleibt die Codierung
+konsistent über Standard- und domänenspezifische Konstrukte hinweg.
+
+\paragraph{Value Sets als Eingabehilfe.} An der
+Erfassungsoberfläche wirkt ein Value-Set-Ansatz. Statt dem
+medizinischen Personal alle Konzepte eines Codesystems zur Auswahl
+zu stellen, werden für jeden Anwendungsfall kuratierte Untermengen
+bereitgestellt: Fußball-Verletzungen mit den im Sport relevanten
+SNOMED-Codes, Wellness-Befunde mit den festgelegten Skalen,
+Sportmed-Tests mit den in \texttt{sportmed\_concept} gepflegten
+Codes. Das medizinische Personal arbeitet damit in einem
+überschaubaren Vokabular; der Eintrag wird intern mit dem
+vollständigen Standardcode hinterlegt. Dieses Vorgehen folgt der
+FHIR-Konvention für ValueSet-Bindungen.
+
+\paragraph{Cross-Mapping zwischen Codesystemen.} Eine Diagnose
+kann im Schema in mehreren Codesystemen parallel codiert sein, etwa
+ICD-10, ICD-11 und ICPC-2. Damit eine als SNOMED erfasste
+Verletzung auch in ICD-11 lesbar bleibt, wird beim Erfassen über
+ein hinterlegtes Mapping der korrespondierende Code automatisch
+ergänzt. Solche Mappings stehen als externe Ressourcen zur
+Verfügung, etwa die SNOMED-CT-to-ICD-10-Map von SNOMED International
+oder die WHO-Cross-Maps zwischen ICD-10 und ICD-11. Das System
+pflegt diese Mappings nicht selbst, sondern referenziert sie.
+
+\paragraph{Strukturelle Form über FHIR R4 und IPS.} Auf der Ebene
+der einzelnen Einträge nutzt das Modell FHIR R4 mit der
+International-Patient-Summary-Profilfamilie \citep{HL7IPS2024}.
+Tabelle~\ref{tab:std-fhir} stellt das Mapping pro
+Inhaltstabelle dar.
+
+\begin{table}[ht]
+\centering
+\caption{Mapping der Schema-Tabellen auf FHIR-Ressourcen.}
+\label{tab:std-fhir}
+\begin{tabularx}{\textwidth}{l X X}
+\toprule
+\textbf{Schema-Tabelle} & \textbf{FHIR-Ressource} & \textbf{Profil} \\
+\midrule
+\texttt{diagnosis}                                  & Condition                & IPS-Diagnosis \\
+\texttt{injury}, \texttt{condition}                 & Condition                & IPS-Diagnosis \\
+\texttt{finding}                                    & Observation              & IPS-Observation \\
+\texttt{measurement} + \texttt{measurement\_sample} & Observation (mit Components) & IPS-Observation \\
+\texttt{treatment}                                  & Procedure                & IPS-Procedure \\
+\texttt{medication}                                 & MedicationStatement      & IPS-MedicationStatement \\
+\texttt{vaccination}                                & Immunization             & IPS-Immunization \\
+\texttt{wellness\_entry}                            & Observation              & sportmed Profil \\
+\texttt{rtp\_phase}                                 & EpisodeOfCare oder CarePlan & sportmed Profil \\
+\texttt{release\_decision}                          & Encounter mit Note       & sportmed Profil \\
+\texttt{phase\_template}                            & PlanDefinition           & sportmed Profil \\
+\texttt{sportmed\_concept}                          & CodeSystem               & sportmed Profil \\
+\texttt{rule\_alert}                                & DetectedIssue            & sportmed Profil \\
+\texttt{work\_item}                                 & internes Strukturmittel  & nicht direkt abgebildet \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Die ersten sieben Zeilen sind durch IPS abgedeckt, ohne dass eigene
+Konstruktion nötig wäre. Die unteren Zeilen brauchen ein eigenes
+Profil, weil IPS keinen sportmedizinisch spezifischen Verlauf, keine
+Phasen-Templates und keinen internen Codekatalog kennt. Das
+\texttt{work\_item} ist ein internes Strukturmittel und wird in FHIR
+nicht als eigene Ressource abgebildet; seine Hierarchie ergibt sich
+aus den \texttt{partOf}-Beziehungen der genannten FHIR-Ressourcen.
+
+
+\subsection{Konstruktion eines sportmedizinischen Profils}
+\label{sec:std-konstruktion}
+
+Was IPS und die etablierten Codesysteme nicht abdecken, wird über
+ein eigenes sportmedizinisches Profil ergänzt. Es setzt auf der
+IPS-Profilfamilie auf und bringt die Domänenspezifik mit, die für
+Reha-Verläufe, sportmedizinische Indikatoren und Regelausgaben
+gebraucht wird. Das Vorgehen folgt strukturell dem mCODE-Ansatz aus
+der Onkologie \citep{HL7Codex2024}: ein domänenspezifischer
+Implementation Guide, der nicht alles neu erfindet, sondern auf
+einem allgemeinen Profilset (US Core, IPS) aufsetzt und nur die
+Domänen-Spezifik beisteuert.
+
+\paragraph{Erweiterungspunkte.} Das sportmedizinische Profil
+ergänzt die IPS-Familie an fünf Stellen.
+
+\begin{itemize}
+  \item Reha-Phasen als CarePlan-Erweiterung mit Phasenstatus und
+        einer Referenz auf die zugrunde liegenden Übergangskriterien
+        des Rulesets (Abschnitt~\ref{sec:ergebnis-ruleset}).
+  \item Phase-Templates als PlanDefinition mit einer
+        sportmedizinisch spezifischen Step-Struktur, die die
+        Reihenfolge der Reha-Phasen, Pflichttests pro Phase und
+        Default-Belegtypen festlegt.
+  \item Sportmed-Indikatoren als Observation mit eigenem
+        Coding-System, sodass ein Limb Symmetry Index oder ein
+        Hop-Test-Ergebnis über die Vereinsgrenze hinaus
+        interpretierbar bleibt.
+  \item Wellness-Selbstauskunft als Observation mit standardisierten
+        Fragen-Bündeln, die das tägliche Schlaf-, Stress- und
+        Stimmungsfeedback in einer interoperablen Form ablegen.
+  \item Recurrence-Marker und Frühwarnungen als DetectedIssue mit
+        Referenz auf die auslösende Regel und ihre Quelle.
+\end{itemize}
+
+Listing~\ref{lst:sportmed-profil} zeigt das Profil
+\texttt{sportmed-rtp-phase} in vereinfachter Form. Es erweitert die
+FHIR-Ressource \texttt{CarePlan} um die für Reha-Phasen nötigen
+Felder.
+
+\begin{lstlisting}[style=yamlstyle, caption={Profil \texttt{sportmed-rtp-phase} als vereinfachte FHIR StructureDefinition. Erweitert FHIR R4 / IPS um Reha-Phasen-Struktur.}, label={lst:sportmed-profil}]
+profile_url: "http://example.org/fhir/StructureDefinition/sportmed-rtp-phase"
+basis: FHIR R4 CarePlan + IPS
+typ: constraint
+
+erweiterungen:
+  - name: phaseNumber
+    typ: integer
+    pflicht: true
+    beschreibung: "Phasennummer im RTP-Verlauf, z.B. 1, 2, 3"
+
+  - name: phaseStatus
+    typ: code
+    werte: [pending, active, completed, regressed, skipped]
+    pflicht: true
+
+  - name: transitionRuleKey
+    typ: string
+    pflicht: false
+    beschreibung: "Verweis auf rule_key im externen Ruleset"
+
+  - name: phaseTemplateRef
+    typ: Reference(PlanDefinition)
+    pflicht: false
+    beschreibung: "Verweis auf das zugrundeliegende Phase-Template"
+
+slicing:
+  category:
+    discriminator: coding.code
+    pflicht_slice:
+      code: rtp-phase
+      system: "http://example.org/fhir/CodeSystem/sportmed-phase-type"
+
+bindings:
+  activity.detail.code:
+    valueSet: "sportmed-test-types"
+    strength: extensible
+\end{lstlisting}
+
+\paragraph{Standardisierung des Verlaufs.} Drei
+Konzepte des Modells lassen sich auf der Codesystem-Ebene nicht
+unmittelbar codieren, weil kein etabliertes Codesystem existiert:
+der RTP-Verlauf, die Phasenfreigabe und das sportmedizinische
+Test-Repertoire. Statt diese Konzepte in ein vorhandenes Codesystem
+zu zwingen, standardisiert das Modell die Bausteine, aus denen sie
+bestehen. Ein RTP-Verlauf wird kompositional standardisiert: Anlass
+über SNOMED CT, Diagnose über ICD-10, ICD-11 und ICPC-2, Befund über
+SNOMED CT, Maßnahme über SNOMED CT, Messung über LOINC, SNOMED CT
+und das interne sportmed-Codesystem, Medikation über ATC. Die
+strukturelle Reihenfolge ergibt sich aus der work\_item-Hierarchie
+und \texttt{phase\_template}; die Übergangs-Logik trägt das Ruleset.
+
+Was als Ganzes nicht auf einer einzelnen Code-Schicht abbildbar ist,
+wird über seine Bausteine durchgehend codiert und damit auswertbar.
+Das ist die übliche Antwort auf das Problem, dass domänenspezifische
+Verläufe in keinem allgemeinen Codesystem vorgesehen sind:
+Standardisierung läuft nicht über das Konstrukt als Ganzes, sondern
+über die Komposition seiner Teile.
+
+\paragraph{Anspruch und Grenze.} Das vorliegende Profil ist
+konzeptionell skizziert, nicht ausgereift implementiert. Eine
+vollständige FHIR-Implementation-Guide-Spezifikation mit Profilen,
+Bindungen und Beispielen wäre Aufgabe einer Forschungs- oder
+Verbandsinitiative; sie liegt außerhalb des Umfangs einer
+Master-Arbeit. Was die Arbeit liefert, ist die strukturelle
+Argumentation: dass eine sportmedizinische Referenzarchitektur in
+der Tradition von mCODE machbar ist und welche Bausteine sie
+umfassen würde.
+
+\medskip
+
+Mit der Anwendung etablierter Codesysteme, dem Mapping auf FHIR R4
+mit IPS und der skizzierten sportmedizinischen Profilerweiterung
+sind die Standardisierungs-Bausteine des Modells gesetzt. Das
+Modell ist anschlussfähig an die in der medizinischen Informatik
+etablierte Praxis und liefert auf der konstruktiven Seite eine
+Profil-Skizze, die die Konstruktionsleistung dieser Arbeit
+wissenschaftlich verortet.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{Images/referenzmodell.png}
+\caption{Sportmedizinisches Referenzmodell als Domänen-Übersicht, strukturell analog zum Onkologie-Profil mCODE. Acht Domänen-Gruppen bündeln die Modellentitäten thematisch und zeigen das Codesystem- bzw. FHIR-Mapping je Konzept. Die Legende unterscheidet sportübergreifende, sport-spezifische und cross-cutting Bereiche; gestrichelte Linien zeigen die typischen Beziehungen zwischen den Gruppen.}
+\label{fig:referenzmodell}
+\end{figure}
+
+\newpage
+\section{Anforderungsabdeckung}
+\label{sec:ergebnis-coverage}
+
+Tabelle~\ref{tab:coverage-matrix} prüft die 31 Anforderungen aus Tabelle~\ref{tab:anf_uebersicht} gegen die fünf medizinischen Module aus Kapitel~\ref{chap:anforderungen} und drei Querthemen des Artefakts. Die Spalten M\,1 bis M\,5 stehen für \emph{Gesundheitsproblem-Management} (M\,1), \emph{Diagnostik und Befunde} (M\,2), \emph{Behandlung und Maßnahmen} (M\,3), \emph{Return-to-Play-Prozess} (M\,4) und \emph{Mentale Gesundheit und Wellness} (M\,5); die Spalten RS, Arch und Std bezeichnen \emph{Ruleset}, \emph{Architektur} und \emph{Standardisierung}.
+
+Ein \(\bullet\) markiert den primären Realisierungslokus, ein \(\circ\) einen unterstützenden Beitrag, eine leere Zelle keinen Bezug. Die Spalte \emph{Status} fasst den Reifegrad zusammen: \emph{V} vollständig im Artefakt, \emph{A} architektonisch verankert (Modell- oder Architekturanker entsprechend dem Artefakttyp \emph{Modell} aus Abschnitt \ref{sec:methodik:artefakt}), \emph{E} im Konstruktionsprozess als Schema-Erweiterung abgeleitet, \emph{O} bewusst außerhalb des Modellkerns oder offen.
+
+\begin{longtable}{l c c c c c c c c c}
+\caption{Coverage-Matrix: Anforderungen aus Tabelle~\ref{tab:anf_uebersicht} gegen Module und Querthemen des Artefakts.}
+\label{tab:coverage-matrix}\\
+\toprule
+\textbf{ID} & \textbf{M\,1} & \textbf{M\,2} & \textbf{M\,3} & \textbf{M\,4} & \textbf{M\,5} & \textbf{RS} & \textbf{Arch} & \textbf{Std} & \textbf{Stat} \\
+\midrule
+\endfirsthead
+\multicolumn{10}{l}{\textit{(Fortsetzung von Tabelle \ref{tab:coverage-matrix})}} \\
+\toprule
+\textbf{ID} & \textbf{M\,1} & \textbf{M\,2} & \textbf{M\,3} & \textbf{M\,4} & \textbf{M\,5} & \textbf{RS} & \textbf{Arch} & \textbf{Std} & \textbf{Stat} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+A.1 & $\circ$ & $\circ$ & $\circ$ & & $\circ$ & & $\bullet$ & & V \\
+A.2 & & $\bullet$ & & & & & $\circ$ & & V \\
+A.3 & & & & & & & $\bullet$ & & A \\
+A.4 & & & & & & $\bullet$ & & & V \\
+A.5 & & & & & & & $\bullet$ & $\circ$ & A \\
+A.6 & & & & & $\bullet$ & & & & V \\
+A.7 & & & & & & & & & O \\
+A.8 & & & & & & & $\bullet$ & & A \\
+\midrule
+B.1.1 & $\bullet$ & & & & & & $\circ$ & & V \\
+B.1.2 & $\bullet$ & & & & $\circ$ & & & & V \\
+B.1.3 & $\bullet$ & & & & & & $\circ$ & & V \\
+B.2.1 & & & & $\bullet$ & & & $\circ$ & & V \\
+B.2.2 & & & & $\bullet$ & & & & & V \\
+B.2.3 & & & & $\bullet$ & & & $\circ$ & & V \\
+B.2.4 & & $\circ$ & & $\circ$ & $\circ$ & & & & V \\
+B.3.1 & & & & $\bullet$ & & & & & V \\
+B.3.2 & & & & $\bullet$ & & & & & E \\
+B.3.3 & & & & $\bullet$ & & & & & V \\
+B.4.1 & & & & & & & $\bullet$ & & V \\
+B.4.2 & & & & & & & $\bullet$ & & A \\
+B.5.1 & & & & & $\bullet$ & & & & E \\
+B.5.2 & & & & & $\bullet$ & & & & E \\
+B.6.1 & & & $\bullet$ & & & & & & V \\
+B.6.2 & & & $\bullet$ & & & & & & V \\
+B.6.3 & & & $\bullet$ & & & & & & V \\
+B.7.1 & & & & & & & $\bullet$ & & A \\
+B.7.2 & & & & & & & $\bullet$ & & V \\
+\midrule
+C.1.1 & & & & & & & $\bullet$ & & A \\
+C.2.1 & & & & & & & $\bullet$ & & A \\
+C.3.1 & & & & & & & $\circ$ & & O \\
+C.3.2 & & & & & & & $\bullet$ & & A \\
+\end{longtable}
+
+Von den 31 Anforderungen sind 18 vollständig im Artefakt realisiert (V) und 8 architektonisch verankert (A). Drei wurden im Konstruktionsprozess als Schema-Erweiterung abgeleitet (E: B.3.2, B.5.1, B.5.2). Zwei bleiben offen (O): die strukturelle Einwilligungs-Abbildung (C.3.1) sowie die administrativen Prozesse aus A.7, die bewusst außerhalb des Modellkerns liegen.
+
+\section{Prototyp}
+\label{sec:ergebnis-prototyp}
+
+Der Prototyp ist die dritte Komponente des Artefakts und entspricht
+im Sinne von \citep{March1995} einer \emph{Instantiation}: einer
+lauffähigen Umsetzung des Modells, an der dessen Tragfähigkeit
+geprüft wird. Er ist kein Produktivsystem, sondern dient als
+technischer Lackmustest. Der Schwerpunkt liegt auf dem
+Bedienungs-Pfad einer Teamärztin oder eines Teamarztes durch das
+System: Vom Übersichts-Dashboard über den Spielerverlauf bis zur
+Detailansicht einer aktiven Rehabilitationsphase. An jeder dieser
+Stationen wird sichtbar, wie das Modell aus
+Kapitel~\ref{chap:modell} und das Ruleset aus
+Abschnitt~\ref{sec:ergebnis-ruleset} in der Anwendungsoberfläche
+zusammenwirken.
+
+Abbildung~\ref{fig:proto-modell-uebersicht} zeigt zunächst eine
+Modell-Übersicht, wie sie der prototypischen Implementierung zugrunde
+liegt: die zentralen Entitäten und ihre Verbindungen, auf deren Basis
+die nachfolgenden Benutzeroberflächen entstehen.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{Images/Model_prototyp.png}
+\caption[Modell-Übersicht des Prototyps]{Modell-Übersicht des
+Prototyps. Die Darstellung zeigt die wesentlichen Entitäten
+(Spieler, Work-Item, Inhaltsobjekte, RTP-Phase, Freigabeentscheidung,
+Rule-Alert) und ihre Beziehungen in derjenigen Form, die der
+Implementierung der Mockups zugrunde liegt. Eigene Darstellung.}
+\label{fig:proto-modell-uebersicht}
+\end{figure}
+
+Die folgenden Mockups zeigen die Anwendung des Modells in einem Web-Frontend. Die Reihenfolge folgt dem Bedienungs-Pfad eines Teamarztes durch das System: Dashboard mit Squad-Status und Aufgaben-Kanban (Abbildung~\ref{fig:proto-dashboard}), Spielerdetail mit Verlauf-Timeline (Abbildung~\ref{fig:proto-spieler}), Anlegen einer Verletzung mit automatischem RTP-Vorschau aus dem Ruleset (Abbildung~\ref{fig:proto-anlass}), Detailansicht der aktiven RTP-Phase mit Belegen und Audit-Trail (Abbildung~\ref{fig:proto-rtp}).
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{Images/prototyp_dashboard.png}
+\caption{Dashboard mit Squad-Status, Wellness-Kennzahlen und Aufgaben-Kanban.}
+\label{fig:proto-dashboard}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{Images/prototyp_spieler.png}
+\caption{Spielerdetail mit Verlauf-Timeline, RTP-Phasen, Wellness-Trend und Vorverletzungs-Hinweis.}
+\label{fig:proto-spieler}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{Images/prototyp_anlass.png}
+\caption{Anlegen einer Verletzung. Der ICD-11-Code löst automatisch eine RTP-Vorschau mit Phasen, Schwellenwerten und Quelle aus dem Ruleset aus.}
+\label{fig:proto-anlass}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{Images/prototyp_rtp.png}
+\caption{Aktive RTP-Phase \emph{Return to Sport} mit Phasen-Fortschritt, Belegen aus früheren Freigaben, aktuellem Phasenwechsel-Vorschlag und Audit-Trail (Wer, Wann, Warum).}
+\label{fig:proto-rtp}
+\end{figure}
+ption{Spielerdetail mit Verlauf-Timeline, RTP-Phasen, Wellness-Trend und Vorverletzungs-Hinweis.}
+\label{fig:proto-spieler}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{Images/prototyp_anlass.png}
+\caption{Anlegen einer Verletzung. Der ICD-11-Code löst automatisch eine RTP-Vorschau mit Phasen, Schwellenwerten und Quelle aus dem Ruleset aus.}
+\label{fig:proto-anlass}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{Images/prototyp_rtp.png}
+\caption{Aktive RTP-Phase \emph{Return to Sport} mit Phasen-Fortschritt, Belegen aus früheren Freigaben, aktuellem Phasenwechsel-Vorschlag und Audit-Trail (Wer, Wann, Warum).}
+\label{fig:proto-rtp}
+\end{figure}

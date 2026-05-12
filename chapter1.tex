@@ -1,0 +1,191 @@
+\chapter{Einleitung}
+\label{chap:einleitung}
+
+\section{Ausgangspunkt und Motivation}
+\label{sec:einleitung_motivation}
+
+Verletzungen gehören zum professionellen Fußball. Langzeitdaten zeigen
+über mehrere Spielzeiten hinweg eine stabile Gesamtinzidenz von etwa
+sechs bis neun Verletzungen pro 1.000 Expositionsstunden im
+professionellen Männerfußball \citep{Ekstrand2011, Ekstrand2022}, mit
+vergleichbaren Größenordnungen im professionellen Frauenfußball
+\citep{Larruskain2018, LopezValenciano2020}. Damit sind Verletzungen
+kein seltenes Ereignis, sondern ein wiederkehrender Bestandteil des
+Spiel- und Trainingsbetriebs, der Trainingsplanung,
+Kaderverfügbarkeit und sportliche Leistungsfähigkeit über eine ganze
+Saison hinweg beeinflusst.
+
+Im medizinischen Vereinsalltag entsteht aus jeder dieser Verletzungen
+ein eigener Verlauf. Klinische Befunde, bildgebende Diagnostik,
+therapeutische Maßnahmen, funktionelle Tests, subjektive
+Selbstauskünfte der Spieler und die schrittweise Rückkehr in den
+Wettkampfbetrieb erzeugen fortlaufend Informationen, die für die
+Betreuung des einzelnen Spielers entscheidend sind. An dieser
+Betreuung sind mehrere Akteursgruppen beteiligt: Teamärzte,
+Physiotherapeuten, Athletiktrainer, Sportwissenschaftler, der
+Trainerstab und die Vereinsführung. Diese Information ist medizinisch
+sensibel, sie unterliegt der DSGVO und der ärztlichen
+Verschwiegenheitspflicht, und sie muss in unterschiedlicher
+Detailtiefe für unterschiedliche Rollen verfügbar sein, ohne dass
+eine Rolle Einblick in Inhalte erhält, die in ihre Zuständigkeit
+nicht fallen.
+
+\section{Einordnung in die eHealth-Domäne}
+\label{sec:einleitung_ehealth}
+
+Damit liegt das Thema im Zuständigkeitsbereich der medizinischen
+Informatik. Medizinische Information eines Spielers ist
+Gesundheitsinformation im Sinne der Datenschutz-Grundverordnung, und
+ihre strukturierte Erfassung folgt denselben Grundprinzipien, die das
+EHR-System Functional Model \citep{iom2003ehr, hl7ehrfm} für
+klinische Informationssysteme beschreibt: die fallbezogene
+Dokumentation gesundheitsrelevanter Informationen, die Verwaltung
+diagnostischer Ergebnisse, die Unterstützung medizinischer
+Entscheidungen, der elektronische Austausch zwischen Beteiligten und
+Systemen sowie der Schutz besonderer Datenkategorien. Standards wie
+HL7~FHIR und die International Patient Summary
+\citep{HL7IPS2024} stellen die strukturellen Bausteine bereit, mit
+denen Gesundheitsinformation heute systemübergreifend ausgetauscht
+und in interoperabler Form abgebildet wird.
+
+Im professionellen Fußball hat sich die medizinische Datenhaltung bislang entlang anderer Interessen entwickelt. Die etablierten Surveillance-Systeme, etwa nach dem von der UEFA verwendeten Modell \citep{Ekstrand2011, Fuller2006}, zielen primär auf die epidemiologische Vergleichbarkeit von Verletzungsereignissen über Vereine und Studien hinweg. Sie sind in dieser Funktion erfolgreich, bilden aber den fortlaufenden Behandlungs- und Rückkehrverlauf eines einzelnen Spielers nicht ab. Der kriterienbasierte, mehrstufige Return-to-Play-Prozess ist fachlicher Konsens. Was fehlt, ist nicht das Wissen, sondern seine systematische Abbildung im operativen Workflow eines Vereins – im Profifußball ebenso wie in semiprofessionellen Strukturen.
+
+\section{Forschungslücke}
+\label{sec:einleitung_luecke}
+
+Aus dieser Beobachtung ergibt sich die Lücke, an der die vorliegende
+Arbeit ansetzt. Auf der einen Seite stehen reife Bausteine der
+medizinischen Informatik: das EHR-System Functional Model, die
+FHIR-Profilfamilie der International Patient Summary, etablierte
+Codesysteme wie ICD-10/-11, ICPC-2, SNOMED~CT, LOINC und ATC sowie die rechtlichen
+Rahmenbedingungen für die Verarbeitung von Gesundheitsdaten. Auf der
+anderen Seite existiert eine sportmedizinische Literatur, die
+sportartspezifische Anforderungen formuliert: standardisierte
+Verletzungserfassung \citep{Fuller2006, Bahr2020},
+Beschwerde- und Wellness-Tracking \citep{Clarsen2014} sowie
+kriterienbasierte Rückkehrmodelle \citep{Ardern2016, Creighton2010}.
+Was fehlt, ist eine systematische Verbindung dieser beiden Welten in
+Form eines Modells, das die etablierten Bausteine der medizinischen
+Informatik aufnimmt und um diejenigen Strukturen ergänzt, die der
+professionelle Fußball zusätzlich erzeugt.
+
+Implementierungserfahrungen aus internationalen Fußballligen zeigen,
+dass die Einführung strukturierter Dokumentationssysteme im
+professionellen Sport mit organisatorischen und technischen
+Herausforderungen verbunden ist \citep{Tabben2025}. Diese Erfahrungen
+verweisen darauf, dass das Problem nicht nur informationstechnisch,
+sondern bereits in seiner Domänenmodellierung bislang unzureichend
+gelöst ist.
+
+\section{Zielsetzung}
+\label{sec:einleitung_ziel}
+
+Ziel der vorliegenden Arbeit ist die Konstruktion eines
+konzeptionellen Datenmodells und einer zugehörigen
+Software-Architektur für ein medizinisches Informationssystem im
+professionellen Fußball. Das Modell soll medizinisch zusammengehörige
+Information aus den verschiedenen Dokumentationskontexten eines
+Vereins zusammenführen, den Verlauf eines Falls von der
+Verletzungserfassung bis zur Rückkehr in den Wettkampfbetrieb
+strukturiert abbilden und dabei den datenschutzrechtlichen
+Anforderungen an Gesundheitsdaten gerecht werden. Es soll an den
+etablierten Bausteinen der medizinischen Informatik ansetzen und nur
+dort eigene Strukturen einführen, wo die sportmedizinische Domäne
+dies erfordert.
+
+Aus diesem übergeordneten Ziel ergeben sich drei aufeinander bezogene
+Teilziele. Erstens die Identifikation derjenigen
+Informationsbereiche und Prozesse, die im medizinischen Vereinsalltag
+des professionellen Fußballs wiederkehren und in der Dokumentation
+explizit abgebildet werden müssen. Zweitens die Ableitung von
+Anforderungen an ein solches System, getrennt nach allgemeinen
+EHR-nahen Basisanforderungen, fußballspezifischen
+Funktionsanforderungen und rechtlichen Rahmenbedingungen. Drittens
+die Konstruktion eines Datenmodells und einer Architektur, die diese
+Anforderungen erfüllen und in einer prototypischen Umsetzung auf
+ihre Tragfähigkeit geprüft werden.
+
+\section{Methodischer Zugang}
+\label{sec:einleitung_methodik}
+
+Methodisch folgt die Arbeit der Design Science Research
+\citep{Hevner2004, Peffers2007}, einem in der Wirtschafts- und
+Medizininformatik etablierten Forschungsrahmen für die Konstruktion
+neuer Artefakte. Drei Quellen tragen die Konstruktion: die
+sportmedizinische Literatur zur Erfassung von Verletzungen und
+Gesundheitsproblemen, die etablierten Funktionsmodelle klinischer
+Informationssysteme sowie einschlägige Standards der medizinischen
+Informatik wie HL7~FHIR mit der International-Patient-Summary-Profilfamilie. Aus dieser Wissensbasis werden
+zunächst Anforderungen abgeleitet, daraus ein Modell konstruiert und
+dieses Modell anschließend in einem mehrstufigen Verfahren
+bewertet: durch einen Anforderungs-Walkthrough, durch eine
+illustrative Demonstration an einem typischen Verletzungsverlauf
+sowie durch eine prototypische Umsetzung als technischen Prüfstein.
+Die ausführliche methodische Begründung dieses Vorgehens findet sich
+in Kapitel~\ref{chap:methodik}.
+
+\section{Beitrag und Abgrenzung}
+\label{sec:einleitung_beitrag}
+
+Der Beitrag der Arbeit liegt nicht in der Erfindung neuer Bausteine,
+sondern in deren begründeter Auswahl, Kombination und Anpassung für
+die Domäne des professionellen Fußballs. Diese Form des
+Forschungsbeitrags wird in der Design Science Research als
+\emph{Exaptation} bezeichnet, die Übertragung reifer
+Lösungsbausteine in einen unterforschten Anwendungskontext
+\citep{Gregor2013}. Konkret liefert die Arbeit ein konzeptionelles
+Datenmodell, das die wiederkehrenden medizinischen Prozesse im
+Fußball über eine Eltern-Kind-Hierarchie eines universellen
+Trägerobjekts abbildet, eine vom Datenmodell getrennte, deklarative
+Auswertungsschicht für Schwellenwerte und Phasenübergänge sowie eine
+prototypische Umsetzung, die die Tragfähigkeit des Modells
+demonstriert.
+
+Bewusst nicht Gegenstand der Arbeit sind eine empirische Erhebung in
+Vereinen, eine produktive Erprobung über mehrere Spielzeiten oder
+eine Ausweitung des Modells auf andere Mannschaftssportarten. Diese
+Beschränkungen werden in Kapitel~\ref{chap:methodik} sowie im
+abschließenden Diskussionskapitel ausdrücklich offengelegt. Der
+Anspruch der Arbeit ist nicht ein produktiv einsetzbares System,
+sondern ein begründetes Modell, an dem sich die Konstruktion eines
+solchen Systems ausrichten kann.
+
+\section{Aufbau der Arbeit}
+\label{sec:einleitung_aufbau}
+
+Kapitel~\ref{chap:theoretischer_hintergrund} beschreibt den
+sportmedizinischen Hintergrund: Verletzungsepidemiologie im
+professionellen Fußball, etablierte Surveillance-Modelle, die
+verteilte Entstehung medizinischer Information sowie die
+Stakeholderstruktur eines Vereins. Kapitel~\ref{chap:prozesse}
+überführt diesen Hintergrund in eine Beschreibung der
+wiederkehrenden medizinischen Prozesse, geordnet nach fünf Modulen:
+Gesundheitsproblem-Management, Diagnostik und Befunde, Behandlung
+und Maßnahmen, Return to Play sowie mentale Gesundheit und Wellness.
+
+Kapitel~\ref{chap:methodik} legt den methodischen Rahmen offen und
+ordnet die Arbeit in die Design Science Research ein. Auf dieser
+Grundlage formuliert Kapitel~\ref{chap:anforderungen} die
+Anforderungen an ein Fußball-MIS, getrennt nach allgemeinen
+EHR-Basisanforderungen, fußballspezifischen Funktionsanforderungen
+und rechtlichen Rahmenbedingungen.
+
+Die Konstruktion folgt in den nachfolgenden Kapiteln.
+Kapitel~\ref{chap:modell} entwickelt das konzeptionelle Datenmodell
+mit seiner Drei-Schichten-Architektur und der zugrunde liegenden
+Hierarchie als Bauprinzip. Kapitel~\ref{chap:architektur} beschreibt
+die softwaretechnischen Voraussetzungen, das Berechtigungsmodell,
+die Audit-Anforderungen und die externen Schnittstellen.
+Kapitel~\ref{ch:ergebnis} stellt das Konstruktionsergebnis dar: das
+Datenbankschema, das Ruleset als deklarative Auswertungsschicht, die
+Standardisierungsstrategie über Codesysteme und ein
+sportmedizinisches FHIR-Profil sowie eine prototypische Anwendung.
+
+Kapitel~\ref{chap:evaluation} prüft das Artefakt nach der
+DSR-Evaluations-Strategie in drei Bestandteilen: einem
+Anforderungs-Walkthrough gegen die in
+Kapitel~\ref{chap:anforderungen} formulierten Anforderungen, einer
+illustrativen Demonstration am Hamstring-Verlauf sowie einem
+prototypischen Lackmustest. Den Abschluss bilden die Diskussion der
+Limitationen und weiterführenden Forschungsperspektiven sowie ein
+Fazit in Kapitel~\ref{chap:diskussion}.
